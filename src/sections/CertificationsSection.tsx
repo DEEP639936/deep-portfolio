@@ -1,0 +1,112 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Award, CheckCircle2 } from 'lucide-react';
+import { ACHIEVEMENTS, CERTIFICATIONS } from '../data/portfolio';
+import { TiltCard } from '../components/TiltCard';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+
+const MONOLITH_BANNER = '/src/assets/images/cyber_prism_waves_1797845553945.jpg';
+
+export const CertificationsSection: React.FC = () => {
+  const reducedMotion = useReducedMotion();
+  const [bannerError, setBannerError] = useState(false);
+
+  return (
+    <section
+      id="certifications"
+      className="relative py-24 sm:py-32 px-5 sm:px-8 border-t border-[#9CAF88]/30"
+    >
+      <div className="max-w-7xl mx-auto flex flex-col gap-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div>
+            <p className="text-xs font-mono-label tracking-widest text-[#4E6140] mb-3">
+              05. Certifications &amp; Achievements
+            </p>
+            <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-[#1A211C] text-balance leading-[1.04]">
+              Verified cloud &amp; AI credentials.
+            </h2>
+          </div>
+        </div>
+
+        {/* 6 Certifications Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {CERTIFICATIONS.map((cert, idx) => (
+            <motion.div
+              key={cert.title}
+              initial={reducedMotion ? false : { opacity: 0.92, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{
+                duration: 0.45,
+                delay: reducedMotion ? 0 : idx * 0.04,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+            >
+              <TiltCard
+                accent={idx % 3 === 0 ? 'gold' : idx % 3 === 1 ? 'cyan' : 'iris'}
+                className="observatory-panel h-full"
+              >
+                <div className="p-6 flex flex-col justify-between gap-4 h-full">
+                  <div>
+                    <p className="text-[11px] font-mono-label mb-2 text-[#4E6140]">
+                      {cert.domain}
+                    </p>
+                    <h3 className="font-display text-xl font-bold tracking-tight text-[#1A211C] leading-snug">
+                      {cert.title}
+                    </h3>
+                  </div>
+                  <div className="pt-3 border-t border-[#9CAF88]/25 flex items-center justify-between text-xs text-[#525D54]">
+                    <span>{cert.issuer}</span>
+                    <CheckCircle2
+                      className="w-4 h-4 text-[#4E6140]"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+              </TiltCard>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Achievements & Activities Banner */}
+        <div className="relative observatory-panel-gold rounded-2xl overflow-hidden">
+          <div
+            className="absolute inset-0 pointer-events-none bg-[#EDF1E8]"
+            aria-hidden="true"
+          >
+            {!bannerError && (
+              <img
+                src={MONOLITH_BANNER}
+                alt=""
+                referrerPolicy="no-referrer"
+                onError={() => setBannerError(true)}
+                className="w-full h-full object-cover object-right opacity-28 saturate-[0.3] hue-rotate-[-95deg] contrast-[1.05]"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#FCFAF5] via-[#F7F5EF]/94 via-60% to-[#EDF1E8]/60" />
+          </div>
+
+          <div className="relative z-10 p-6 sm:p-10 max-w-3xl">
+            <div className="flex items-center gap-2.5 text-xs font-mono-label tracking-widest text-[#4E6140] mb-6">
+              <Award className="w-4 h-4" aria-hidden="true" />
+              <span>Achievements &amp; Activities</span>
+            </div>
+            <div className="flex flex-col gap-5">
+              {ACHIEVEMENTS.map((achievement, idx) => (
+                <div
+                  key={achievement}
+                  className="flex items-start gap-4 text-sm sm:text-base text-[#1A211C] leading-relaxed"
+                >
+                  <span className="font-mono-label text-xs text-[#4E6140] font-semibold mt-1 tabular-nums shrink-0">
+                    0{idx + 1}
+                  </span>
+                  <p>{achievement}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

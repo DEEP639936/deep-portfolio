@@ -1,0 +1,270 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-cream: #F7F5EF;
+  --color-ivory: #FCFAF5;
+  --color-sage: #9CAF88;
+  --color-sage-deep: #4E6140;
+  --color-sage-mid: #6F855C;
+  --color-sage-soft: #E5EBE0;
+  --color-ink: #1A211C;
+  --color-muted: #525D54;
+}
+
+:root {
+  color-scheme: light;
+  --bg-cream: #F7F5EF;
+  --bg-ivory: #FCFAF5;
+  --accent-sage: #9CAF88;
+  --accent-sage-deep: #4E6140;
+  --accent-sage-soft: #E5EBE0;
+  --text-ink: #1A211C;
+  --text-muted: #525D54;
+}
+
+html {
+  background-color: var(--bg-cream);
+  color: var(--text-ink);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--text-ink);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Sage & Off-White scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #F7F5EF;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #9CAF88, #6F855C);
+  border-radius: 999px;
+}
+
+/* Subtle organic paper grain overlay (zero external requests) */
+.observatory-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
+}
+
+/* Elevated Off-White glass panel WITHOUT backdrop-blur (silky over WebGL) */
+.observatory-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(252, 250, 245, 0.94) 0%,
+    rgba(244, 241, 232, 0.96) 100%
+  );
+  border: 1px solid rgba(122, 142, 102, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 22px 54px -30px rgba(26, 33, 28, 0.16);
+}
+
+/* Featured Sage-bordered ivory panel */
+.observatory-panel-gold {
+  background: linear-gradient(
+    145deg,
+    rgba(252, 250, 245, 0.96) 0%,
+    rgba(239, 243, 234, 0.95) 100%
+  );
+  border: 1px solid rgba(111, 133, 92, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 26px 60px -28px rgba(26, 33, 28, 0.18),
+    0 0 36px -22px rgba(156, 175, 136, 0.42);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-label {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.neon-headline-text {
+  background: linear-gradient(96deg, #3D4E31 0%, #5E734E 50%, #9CAF88 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sage-gradient-text {
+  background: linear-gradient(95deg, #4E6140 0%, #6F855C 52%, #9CAF88 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ink-headline-text {
+  background: linear-gradient(170deg, #1A211C 0%, #2C382E 58%, #4E6140 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Accessible focus outlines */
+*:focus-visible {
+  outline: 2px solid #4E6140;
+  outline-offset: 3px;
+}
+
+/* Kinetic marquee divider (compositor-only transform) */
+@keyframes kineticScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.kinetic-marquee {
+  animation: kineticScroll 34s linear infinite;
+  will-change: transform;
+}
+
+.kinetic-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle sage sheen sweep on hover */
+@keyframes specularSweep {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-20deg);
+  }
+  100% {
+    transform: translate3d(240%, 0, 0) skewX(-20deg);
+  }
+}
+
+.specular-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 48%,
+    rgba(156, 175, 136, 0.24) 55%,
+    transparent 100%
+  );
+  transform: translate3d(-120%, 0, 0) skewX(-20deg);
+  pointer-events: none;
+}
+
+.specular-shine:hover::after {
+  animation: specularSweep 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Botanical architectural grid overlay for skill constellation */
+.observatory-grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(111, 133, 92, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(111, 133, 92, 0.10) 1px, transparent 1px);
+  background-size: 38px 38px;
+}
+
+/* Grand Entry intro glitch pulse + subtitle shimmer */
+@keyframes introGlitchOnce {
+  0% {
+    text-shadow: -2px 0 rgba(156, 175, 136, 0.85), 2px 0 rgba(247, 245, 239, 0.8);
+    transform: translate3d(-2px, 0, 0);
+  }
+  25% {
+    text-shadow: 2px 0 rgba(156, 175, 136, 0.75), -2px 0 rgba(247, 245, 239, 0.7);
+    transform: translate3d(2px, 0, 0);
+  }
+  50% {
+    text-shadow: -1px 0 rgba(156, 175, 136, 0.5), 1px 0 rgba(247, 245, 239, 0.45);
+    transform: translate3d(-1px, 0, 0);
+  }
+  100% {
+    text-shadow: 0 0 0 transparent;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.intro-glitch-once {
+  animation: introGlitchOnce 0.55s ease-out 1;
+}
+
+@keyframes introShimmer {
+  0% {
+    background-position: -120% 0;
+  }
+  100% {
+    background-position: 220% 0;
+  }
+}
+
+.intro-shimmer-text {
+  background: linear-gradient(90deg, #9CAF88 0%, #F7F5EF 48%, #B8C8A8 75%, #9CAF88 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: introShimmer 2.8s linear infinite;
+}
+
+/* Button ripple burst */
+@keyframes buttonRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.2);
+    opacity: 0;
+  }
+}
+
+.btn-ripple-circle {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(247, 245, 239, 0.85), transparent 70%);
+  pointer-events: none;
+  animation: buttonRipple 550ms ease-out forwards;
+}
+
+/* Reduced motion safety */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .kinetic-marquee,
+  .intro-glitch-once,
+  .intro-shimmer-text {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
