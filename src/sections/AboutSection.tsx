@@ -1,16 +1,52 @@
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Icon, IconBadge } from '../components/icons/LuxuryIcons';
+import { Icon } from '../components/icons/LuxuryIcons';
 import { PORTFOLIO_PROFILE, SOFT_SKILLS } from '../data/portfolio';
-import { TiltCard } from '../components/TiltCard';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { StatsBar } from '../components/StatsBar';
+import {
+  NeuralArtifactCanvas,
+  type ArtifactMode,
+} from '../components/NeuralArtifactCanvas';
 
 const ABOUT_VISUAL = '/src/assets/images/neural_glass_core_1797845554418.jpg';
 
+const ARTIFACT_MODES: {
+  id: ArtifactMode;
+  label: string;
+  caption: string;
+}[] = [
+  { id: 'data', label: 'Data', caption: 'Tensor Lattice' },
+  { id: 'model', label: 'Model', caption: 'Neural Inference' },
+  { id: 'api', label: 'API', caption: 'Orbital Routing' },
+];
+
 export const AboutSection: React.FC = () => {
   const reducedMotion = useReducedMotion();
-  const [imgFailed, setImgFailed] = useState(false);
+  const [artifactMode, setArtifactMode] = useState<ArtifactMode>('model');
+  const [pulseSeq, setPulseSeq] = useState(0);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const handleCanvasPulse = useCallback(() => {
+    setPulseSeq((prev) => prev + 1);
+  }, []);
+
+  const handleModeKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number
+  ) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const nextIdx =
+      e.key === 'ArrowRight'
+        ? (idx + 1) % ARTIFACT_MODES.length
+        : (idx - 1 + ARTIFACT_MODES.length) % ARTIFACT_MODES.length;
+    setArtifactMode(ARTIFACT_MODES[nextIdx].id);
+    tabRefs.current[nextIdx]?.focus();
+  };
+
+  const activeMeta =
+    ARTIFACT_MODES.find((m) => m.id === artifactMode) ?? ARTIFACT_MODES[1];
 
   return (
     <section
@@ -33,42 +69,110 @@ export const AboutSection: React.FC = () => {
             </h2>
           </div>
 
-          <TiltCard accent="iris" className="observatory-panel-gold specular-shine p-2.5">
-            <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#1A211C]">
-              {!imgFailed ? (
-                <img
-                  src={ABOUT_VISUAL}
-                  alt="Abstract translucent glass neural core sculpture"
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                  decoding="async"
-                  onError={() => setImgFailed(true)}
-                  className="w-full h-full object-cover object-center saturate-[0.35] hue-rotate-[-95deg] brightness-[0.95] contrast-[1.05]"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center bg-[#E5EBE0] text-[#4E6140] gap-2.5">
-                  <IconBadge size="lg" variant="glass">
-                    <Icon name="layers" size={22} tone="sage" glow />
-                  </IconBadge>
-                  <span className="text-xs font-mono-label text-[#525D54]">
-                    Neural Core Architecture
-                  </span>
+          <div className="observatory-panel-gold rounded-2xl p-2.5 group">
+            <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#060907] border border-[#9CAF88]/28">
+              <NeuralArtifactCanvas
+                mode={artifactMode}
+                pulseSeq={pulseSeq}
+                fallbackImageSrc={ABOUT_VISUAL}
+              />
+
+              {/* Subtle architectural vignette & top/bottom legibility scrims */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#060907]/82 via-[#060907]/32 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#060907]/92 via-[#060907]/52 to-transparent"
+              />
+
+              {/* Precision optical corner reticle ticks */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-2.5 left-2.5 w-3.5 h-3.5 border-t border-l border-[#C8D4BC]/65"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-2.5 right-2.5 w-3.5 h-3.5 border-t border-r border-[#C8D4BC]/65"
+              />
+
+              {/* Top Editorial Plate Metadata + Quiet Pulse Affordance */}
+              <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between gap-2 pointer-events-none">
+                <span className="text-[10px] font-mono-label tracking-[0.16em] uppercase text-[#C8D4BC]/90 whitespace-nowrap">
+                  Fig. 01 · Interactive Core
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCanvasPulse}
+                  aria-label="Send signal pulse through 3D neural core"
+                  className="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#9CAF88]/35 bg-[#0E130F]/60 text-[10px] font-mono-label tracking-[0.14em] uppercase text-[#DCE7CE] hover:border-[#DCE7CE]/70 hover:bg-[#1B251D]/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9CAF88] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Icon name="sparkles" size={11} tone="light" />
+                  <span>Pulse</span>
+                </button>
+              </div>
+
+              {/* Hover interaction hint (desktop) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-11 left-4 right-4 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+              >
+                <span className="text-[10px] font-mono-label tracking-[0.1em] text-[#A9B5A3]/85">
+                  Drag to orbit · Click to pulse
+                </span>
+              </div>
+
+              {/* Interactive Bottom Mode Dock (replaces static "Data · Model · API") */}
+              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-3 pt-2 border-t border-[#9CAF88]/22">
+                <div
+                  role="tablist"
+                  aria-label="Neural artifact architecture layers"
+                  className="flex items-center gap-3.5"
+                >
+                  {ARTIFACT_MODES.map((m, idx) => {
+                    const isActive = m.id === artifactMode;
+                    return (
+                      <button
+                        key={m.id}
+                        ref={(el) => {
+                          tabRefs.current[idx] = el;
+                        }}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        tabIndex={isActive ? 0 : -1}
+                        onClick={() => setArtifactMode(m.id)}
+                        onKeyDown={(e) => handleModeKeyDown(e, idx)}
+                        className={`relative pb-1 text-[11px] font-mono-label tracking-[0.08em] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#9CAF88] rounded-sm whitespace-nowrap shrink-0 ${
+                          isActive
+                            ? 'text-[#F7F5EF]'
+                            : 'text-[#A9B5A3]/80 hover:text-[#DCE7CE]'
+                        }`}
+                      >
+                        {m.label}
+                        {isActive && (
+                          <motion.span
+                            layoutId="artifact-mode-underline"
+                            transition={{
+                              type: 'spring',
+                              stiffness: 420,
+                              damping: 34,
+                            }}
+                            className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#C8D4BC]"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[#9CAF88]/18 mix-blend-color"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#141B16]/88 via-[#141B16]/40 to-transparent"
-              />
-              <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-[11px] font-mono-label">
-                <span className="text-[#F7F5EF]">Data · Model · API</span>
-                <span className="text-[#C8D4BC]">System Craft</span>
+
+                <span className="text-[11px] font-mono-label text-[#C8D4BC] whitespace-nowrap truncate">
+                  {activeMeta.caption}
+                </span>
               </div>
             </div>
-          </TiltCard>
+          </div>
         </div>
 
         <motion.div

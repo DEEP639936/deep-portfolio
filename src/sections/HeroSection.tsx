@@ -166,7 +166,7 @@ export const HeroSection: React.FC = () => {
                   fetchPriority="high"
                   decoding="async"
                   onError={() => setPhotoError(true)}
-                  className="w-full h-full object-cover object-[50%_47%] scale-[1.46] contrast-[1.04] saturate-[0.9] transition-transform duration-500"
+                  className="w-full h-full object-cover object-[50%_47%] scale-[1.46]"
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center bg-[#E5EBE0] text-[#4E6140]">
@@ -178,72 +178,6 @@ export const HeroSection: React.FC = () => {
                   </span>
                 </div>
               )}
-
-              {/* Subtle botanical sage edge wash */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#4E6140]/16 via-transparent to-[#9CAF88]/18"
-              />
-
-              {/* Precision corner reticle ticks */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-3 left-3 w-4 h-4 border-t border-l border-[#F7F5EF]/90"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-3 right-3 w-4 h-4 border-t border-r border-[#F7F5EF]/90"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-3 left-3 w-4 h-4 border-b border-l border-[#9CAF88]"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-3 right-3 w-4 h-4 border-b border-r border-[#9CAF88]"
-              />
-
-              {/* Bottom Editorial Scrim only for overlay caption legibility */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-44 pointer-events-none bg-gradient-to-t from-[#141B16]/94 via-[#141B16]/62 to-transparent"
-              />
-
-              {/* Bottom Metadata Dock inside Portrait Frame */}
-              <div className="absolute inset-x-0 bottom-0 p-5 flex flex-col gap-3">
-                <div className="flex items-baseline justify-between border-b border-[#F7F5EF]/20 pb-2.5">
-                  <div>
-                    <p className="text-[11px] font-mono-label tracking-wider text-[#C8D4BC]">
-                      Creator Profile
-                    </p>
-                    <p className="font-display text-2xl font-bold tracking-tight text-[#F7F5EF]">
-                      {PORTFOLIO_PROFILE.name}
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono-label text-[#DCE4D3]">
-                    B.Sc. AI &amp; ML
-                  </span>
-                </div>
-
-                <div className="flex items-end justify-between gap-2 text-xs">
-                  <div className="min-w-0">
-                    <span className="block text-[10px] font-mono-label text-[#C4CEB8]">
-                      Core Stack
-                    </span>
-                    <span className="font-medium text-[#F7F5EF] whitespace-nowrap">
-                      Python · FastAPI · RAG
-                    </span>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <span className="block text-[10px] font-mono-label text-[#C4CEB8]">
-                      Deployed Systems
-                    </span>
-                    <span className="font-mono-label tabular-nums text-[#C8D4BC] whitespace-nowrap">
-                      10+ Apps · 02 Flagship
-                    </span>
-                  </div>
-                </div>
-              </div>
             </div>
           </TiltCard>
         </motion.div>
