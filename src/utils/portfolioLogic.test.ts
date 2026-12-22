@@ -20,6 +20,7 @@ import {
   validateServerContactPayload,
 } from './contactServerLogic';
 import { computeIntroPhaseState } from '../config/experienceConfig';
+import { computeAwakeningBeat } from '../config/neuralAwakeningConfig';
 
 test('getConnectedNodeIds highlights Python -> FastAPI -> ML neighborhood', () => {
   const connected = getConnectedNodeIds('python');
@@ -172,4 +173,37 @@ test('computeIntroPhaseState progresses deterministically from neural field to c
   assert.equal(clamped.t, 1);
   assert.equal(clamped.progressPct, 100);
   assert.equal(clamped.exitProgress, 1);
+});
+
+test('computeAwakeningBeat maps the 12s photo-free particle sculpture timeline accurately', () => {
+  const b0 = computeAwakeningBeat(0);
+  assert.equal(b0.beat, 'void');
+  assert.equal(b0.progressPct, 0);
+  assert.equal(b0.birthProgress, 0);
+
+  const b1 = computeAwakeningBeat(2.8);
+  assert.equal(b1.beat, 'neural-birth');
+  assert.ok(b1.birthProgress > 0 && b1.birthProgress < 1);
+  assert.equal(b1.assembleProgress, 0);
+
+  const b2 = computeAwakeningBeat(5.8);
+  assert.equal(b2.beat, 'assemble');
+  assert.ok(b2.assembleProgress > 0 && b2.assembleProgress < 1);
+  assert.ok(b2.writeHeadOpacity > 0);
+
+  const b3 = computeAwakeningBeat(8.8);
+  assert.equal(b3.beat, 'hold-reveal');
+  assert.equal(b3.assembleProgress, 1);
+  assert.ok(b3.titleProgress > 0.5);
+  assert.ok(b3.taglineProgress > 0);
+
+  const b4 = computeAwakeningBeat(11.3);
+  assert.equal(b4.beat, 'fly-through');
+  assert.ok(b4.exitProgress > 0 && b4.exitProgress < 1);
+  assert.ok(b4.bloomFlash > 0);
+
+  const end = computeAwakeningBeat(99);
+  assert.equal(end.timeSec, 12.0);
+  assert.equal(end.exitProgress, 1);
+  assert.equal(end.normalized, 1);
 });

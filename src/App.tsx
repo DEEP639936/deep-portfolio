@@ -150,7 +150,7 @@ export default function App() {
           fallback={
             <div
               aria-hidden="true"
-              className="fixed inset-0 z-[100] bg-[#141B16]"
+              className="fixed inset-0 z-[100] bg-[#040508]"
             />
           }
         >

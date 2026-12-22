@@ -250,6 +250,112 @@ body {
   animation: buttonRipple 550ms ease-out forwards;
 }
 
+/* THE NEURAL AWAKENING intro styles (scoped, zero impact on main portfolio) */
+.font-luxury {
+  font-family: "Cormorant Garamond", "Space Grotesk", Georgia, serif;
+}
+
+.awakening-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.055'/%3E%3C/svg%3E");
+}
+
+@keyframes awakeningShimmer {
+  0% {
+    background-position: -140% 0;
+  }
+  100% {
+    background-position: 240% 0;
+  }
+}
+
+.awakening-metallic-name {
+  background: linear-gradient(
+    102deg,
+    #BFA065 0%,
+    #F8F7F4 22%,
+    #E3C382 42%,
+    #FFFFFF 52%,
+    #C9A96A 68%,
+    #F8F7F4 86%,
+    #BFA065 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: awakeningShimmer 3.8s ease-in-out infinite;
+}
+
+@keyframes awakeningGlassSweep {
+  0% {
+    transform: translate3d(-140%, -10%, 0) rotate(22deg);
+  }
+  100% {
+    transform: translate3d(260%, 10%, 0) rotate(22deg);
+  }
+}
+
+.awakening-glass-sweep {
+  animation: awakeningGlassSweep 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes awakeningFloat {
+  0%,
+  100% {
+    transform: translate3d(0, -4px, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+.awakening-float {
+  animation: awakeningFloat 4.8s ease-in-out infinite;
+}
+
+@keyframes awakeningGlitchEnd {
+  0% {
+    transform: translate3d(0, 0, 0);
+    text-shadow: 0 0 0 transparent;
+  }
+  18% {
+    transform: translate3d(-3px, 1px, 0);
+    text-shadow: -3px 0 rgba(56, 189, 248, 0.85), 3px 0 rgba(139, 92, 246, 0.78);
+  }
+  36% {
+    transform: translate3d(3px, -1px, 0);
+    text-shadow: 2px 0 rgba(227, 195, 130, 0.85), -2px 0 rgba(56, 189, 248, 0.75);
+  }
+  55% {
+    transform: translate3d(-1px, 0, 0);
+    text-shadow: -1px 0 rgba(139, 92, 246, 0.65), 1px 0 rgba(248, 247, 244, 0.6);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    text-shadow: 0 0 28px rgba(227, 195, 130, 0.25);
+  }
+}
+
+.awakening-glitch-end {
+  animation: awakeningGlitchEnd 0.42s steps(2, end) 1;
+}
+
+@keyframes awakeningRayDrift {
+  0%,
+  100% {
+    transform: rotate(-18deg) scale(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: rotate(-14deg) scale(1.06);
+    opacity: 0.62;
+  }
+}
+
+.awakening-rays {
+  animation: awakeningRayDrift 6s ease-in-out infinite;
+}
+
 /* Reduced motion safety */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -257,7 +363,12 @@ body {
   }
   .kinetic-marquee,
   .intro-glitch-once,
-  .intro-shimmer-text {
+  .intro-shimmer-text,
+  .awakening-metallic-name,
+  .awakening-glass-sweep,
+  .awakening-float,
+  .awakening-glitch-end,
+  .awakening-rays {
     animation: none;
   }
   *,
