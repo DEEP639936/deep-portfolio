@@ -7,6 +7,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 interface NeuralObservatoryCanvasProps {
   scrollProgress: number;
   theme?: 'light' | 'dark';
+  paused?: boolean;
 }
 
 const SAGE = new THREE.Color('#9CAF88');
@@ -33,7 +34,7 @@ interface NodeSeed {
 
 export const NeuralObservatoryCanvas: React.FC<
   NeuralObservatoryCanvasProps
-> = ({ scrollProgress, theme = 'light' }) => {
+> = ({ scrollProgress, theme = 'light', paused = false }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
 
@@ -42,6 +43,12 @@ export const NeuralObservatoryCanvas: React.FC<
 
   const themeRef = useRef<'light' | 'dark'>(theme);
   themeRef.current = theme;
+
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+
+  const resumeFnRef = useRef<(() => void) | null>(null);
+  const snapThemeFnRef = useRef<(() => void) | null>(null);
 
   const reducedRef = useRef(reducedMotion);
   reducedRef.current = reducedMotion;
@@ -504,11 +511,60 @@ export const NeuralObservatoryCanvas: React.FC<
       onContextRestored
     );
 
-    // Animation loop + Software-WebGL pacing via afterDraw
     let frameId = 0;
     let disposed = false;
+    let isLoopActive = false;
+    let isTabHidden = document.hidden;
     const startMs = performance.now();
     let lastMs = startMs;
+
+    const scheduleNext = () => {
+      if (disposed || contextLost || reducedRef.current || pausedRef.current || isTabHidden) {
+        isLoopActive = false;
+        return;
+      }
+      isLoopActive = true;
+      if (isSoftwareGl) {
+        afterDraw(tick);
+      } else {
+        frameId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const resumeLoop = () => {
+      if (disposed || contextLost || reducedRef.current || pausedRef.current || isTabHidden || isLoopActive) {
+        return;
+      }
+      lastMs = performance.now();
+      scheduleNext();
+    };
+    resumeFnRef.current = resumeLoop;
+
+    const snapTheme = () => {
+      if (disposed || contextLost) return;
+      const isDark = themeRef.current === 'dark';
+      const targetBg = isDark ? bgDark : bgLight;
+      if (scene.background instanceof THREE.Color) {
+        scene.background.copy(targetBg);
+      }
+      if (scene.fog instanceof THREE.FogExp2) {
+        scene.fog.color.copy(targetBg);
+      }
+      hemiLight.intensity = isDark ? 0.65 : 1.35;
+      starMat.opacity = isDark ? 0.68 : 0.48;
+      if (reducedRef.current || pausedRef.current) {
+        renderer.render(scene, camera);
+      }
+    };
+    snapThemeFnRef.current = snapTheme;
+
+    const onVisibilityChange = () => {
+      isTabHidden = document.hidden;
+      if (!isTabHidden) {
+        resumeLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     function updateScene(elapsed: number, delta: number) {
       const progress = scrollRef.current;
@@ -517,7 +573,7 @@ export const NeuralObservatoryCanvas: React.FC<
 
       // Smooth theme transition inside the 3D scene
       const targetBg = isDark ? bgDark : bgLight;
-      const bgLerp = 1 - Math.exp(-6.5 * delta);
+      const bgLerp = reducedRef.current ? 1 : 1 - Math.exp(-10.5 * delta);
       if (scene.background instanceof THREE.Color) {
         scene.background.lerp(targetBg, bgLerp);
       }
@@ -694,7 +750,10 @@ export const NeuralObservatoryCanvas: React.FC<
     }
 
     function tick() {
-      if (disposed || contextLost) return;
+      if (disposed || contextLost || pausedRef.current || isTabHidden) {
+        isLoopActive = false;
+        return;
+      }
       const now = performance.now();
       const delta = Math.min((now - lastMs) / 1000, 0.1);
       lastMs = now;
@@ -703,34 +762,28 @@ export const NeuralObservatoryCanvas: React.FC<
       if (reducedRef.current) {
         updateScene(0, 0.016);
         renderer.render(scene, camera);
+        isLoopActive = false;
         return; // Halt continuous loop when reduced-motion is preferred
       }
 
       updateScene(elapsed, delta);
       renderer.render(scene, camera);
-
-      if (isSoftwareGl) {
-        afterDraw(tick);
-      } else {
-        frameId = window.requestAnimationFrame(tick);
-      }
+      scheduleNext();
     }
 
     // Initial render
     updateScene(0, 0.016);
     renderer.render(scene, camera);
-    if (!reducedRef.current) {
-      if (isSoftwareGl) {
-        afterDraw(tick);
-      } else {
-        frameId = window.requestAnimationFrame(tick);
-      }
-    }
+    scheduleNext();
 
     return () => {
       disposed = true;
+      isLoopActive = false;
+      resumeFnRef.current = null;
+      snapThemeFnRef.current = null;
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
       renderer.domElement.removeEventListener(
@@ -778,6 +831,16 @@ export const NeuralObservatoryCanvas: React.FC<
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!paused) {
+      resumeFnRef.current?.();
+    }
+  }, [paused]);
+
+  useEffect(() => {
+    snapThemeFnRef.current?.();
+  }, [theme]);
 
   return (
     <div

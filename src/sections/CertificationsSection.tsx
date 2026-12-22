@@ -79,6 +79,8 @@ export const CertificationsSection: React.FC = () => {
                 src={MONOLITH_BANNER}
                 alt=""
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 onError={() => setBannerError(true)}
                 className="w-full h-full object-cover object-right opacity-28 saturate-[0.3] hue-rotate-[-95deg] contrast-[1.05]"
               />

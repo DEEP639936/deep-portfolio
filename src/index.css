@@ -29,8 +29,8 @@
   --text-muted: #525D54;
 
   /* Fluid luxury type scale */
-  --text-hero: clamp(3.6rem, 8.2vw, 7.15rem);
-  --text-section: clamp(2.55rem, 4.8vw, 3.85rem);
+  --text-hero: clamp(2.75rem, 8.2vw, 7.15rem);
+  --text-section: clamp(2.2rem, 4.8vw, 3.85rem);
   --text-card: clamp(1.5rem, 2.4vw, 2.15rem);
   --text-subhead: clamp(1.05rem, 1.5vw, 1.25rem);
   --text-body: clamp(0.95rem, 1.05vw, 1.06rem);
@@ -268,6 +268,15 @@ h1, h2, h3, h4 {
 *:focus-visible {
   outline: 2px solid #4E6140;
   outline-offset: 3px;
+}
+
+#skills svg g[role="button"]:focus-visible circle:last-of-type {
+  stroke: #1A211C;
+  stroke-width: 0.7;
+}
+
+html[data-theme="dark"] #skills svg g[role="button"]:focus-visible circle:last-of-type {
+  stroke: #FCFAF5;
 }
 
 /* Kinetic marquee divider (compositor-only transform) */
@@ -698,6 +707,10 @@ html[data-theme="dark"] .from-\[\#FCFAF5\] {
   --tw-gradient-from: #141B16 var(--tw-gradient-from-position);
 }
 
+html[data-theme="dark"] .from-\[\#EDF1E8\] {
+  --tw-gradient-from: #141B16 var(--tw-gradient-from-position);
+}
+
 html[data-theme="dark"] .to-\[\#EDF1E8\]\/60 {
   --tw-gradient-to: rgba(20, 27, 22, 0.55) var(--tw-gradient-to-position);
 }
@@ -714,7 +727,7 @@ html[data-theme="dark"] textarea {
 
 html[data-theme="dark"] input::placeholder,
 html[data-theme="dark"] textarea::placeholder {
-  color: #7E8D7B;
+  color: #8E9D8B;
 }
 
 html[data-theme="dark"] ::-webkit-scrollbar-track {

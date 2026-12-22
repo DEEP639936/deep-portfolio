@@ -43,6 +43,7 @@ export const ScrollProgress: React.FC<ScrollProgressProps> = ({
                 }
               }}
               aria-label={`Jump to ${sec.label}`}
+              aria-current={isActive ? 'true' : undefined}
               className="group flex items-center gap-3 py-0.5"
             >
               <span

@@ -55,6 +55,12 @@ export const HeroSection: React.FC = () => {
             <span className="text-[#525D54] whitespace-nowrap">
               AI &amp; Backend Engineering
             </span>
+            <span aria-hidden="true" className="text-[#9CAF88] hidden sm:inline">
+              ·
+            </span>
+            <span className="text-[#4E6140] whitespace-nowrap">
+              Open to Opportunities
+            </span>
           </div>
 
           {/* Sculptural Cormorant Garamond split-text reveal */}
@@ -157,6 +163,8 @@ export const HeroSection: React.FC = () => {
                   src={PORTFOLIO_PROFILE.profileImage}
                   alt="Deep Butani — AI/ML Developer and Python Developer"
                   referrerPolicy="no-referrer"
+                  fetchPriority="high"
+                  decoding="async"
                   onError={() => setPhotoError(true)}
                   className="w-full h-full object-cover object-[50%_47%] scale-[1.46] contrast-[1.04] saturate-[0.9] transition-transform duration-500"
                 />
@@ -217,21 +225,21 @@ export const HeroSection: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div>
+                <div className="flex items-end justify-between gap-2 text-xs">
+                  <div className="min-w-0">
                     <span className="block text-[10px] font-mono-label text-[#C4CEB8]">
                       Core Stack
                     </span>
-                    <span className="font-medium text-[#F7F5EF]">
+                    <span className="font-medium text-[#F7F5EF] whitespace-nowrap">
                       Python · FastAPI · RAG
                     </span>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <span className="block text-[10px] font-mono-label text-[#C4CEB8]">
                       Deployed Systems
                     </span>
-                    <span className="font-mono-label tabular-nums text-[#C8D4BC]">
-                      02 Flagship Apps
+                    <span className="font-mono-label tabular-nums text-[#C8D4BC] whitespace-nowrap">
+                      10+ Apps · 02 Flagship
                     </span>
                   </div>
                 </div>
@@ -271,7 +279,7 @@ export const HeroSection: React.FC = () => {
               Credentials
             </span>
             <span className="font-mono-label tabular-nums text-[#4E6140] font-medium text-xs">
-              06 Certifications · 02 Live Apps
+              06 Certifications · 10+ Deployed
             </span>
           </div>
         </div>

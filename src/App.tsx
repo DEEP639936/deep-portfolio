@@ -11,6 +11,7 @@ import { SectionMorph } from './components/SectionMorph';
 import { CommandPalette } from './components/CommandPalette';
 import { SecretTerminal } from './components/SecretTerminal';
 import { KonamiBurst } from './components/KonamiBurst';
+import { NotFoundView } from './components/NotFoundView';
 import { Icon } from './components/icons/LuxuryIcons';
 import { HeroSection } from './sections/HeroSection';
 import { AboutSection } from './sections/AboutSection';
@@ -63,6 +64,10 @@ export default function App() {
   const [introKey, setIntroKey] = useState(0);
   const [commandOpen, setCommandOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const [projectModalOpen, setProjectModalOpen] = useState(false);
+  const [pathname, setPathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
   const [konamiUnlocked, setKonamiUnlocked] = useState(false);
   const [konamiBurstKey, setKonamiBurstKey] = useState(0);
   const [requestedProjectId, setRequestedProjectId] = useState<
@@ -99,12 +104,18 @@ export default function App() {
   );
 
   useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
     return () => {
+      window.removeEventListener('popstate', onPopState);
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
     };
   }, []);
+
+  const isNotFound =
+    pathname !== '/' && pathname !== '/index.html' && pathname !== '';
 
   const handleIntroComplete = useCallback(() => {
     markIntroSeenInSession();
@@ -298,9 +309,9 @@ export default function App() {
     };
   }, [reducedMotion, introComplete]);
 
-  // Pause Lenis & background html/body scroll while Command Palette or Secret Terminal is open
+  // Pause Lenis & background html/body scroll while any modal/palette/terminal is open
   useEffect(() => {
-    const modalOpen = commandOpen || terminalOpen;
+    const modalOpen = commandOpen || terminalOpen || projectModalOpen;
     if (modalOpen) {
       lenisRef.current?.stop();
       const prevHtmlOverflow = document.documentElement.style.overflow;
@@ -315,7 +326,7 @@ export default function App() {
     }
     lenisRef.current?.start();
     return undefined;
-  }, [commandOpen, terminalOpen]);
+  }, [commandOpen, terminalOpen, projectModalOpen]);
 
   // Subtle parallax depth on section headings via GSAP ScrollTrigger
   useEffect(() => {
@@ -350,6 +361,14 @@ export default function App() {
       data-theme={theme}
       className="relative min-h-screen bg-[#F7F5EF] text-[#1A211C]"
     >
+      {/* Keyboard Skip-to-Content Link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#4E6140] focus:text-[#F7F5EF] focus:text-xs focus:font-mono-label focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* 3D Sage & Off-White / Forest Obsidian Neural Observatory Canvas */}
       <Suspense
         fallback={
@@ -359,7 +378,11 @@ export default function App() {
           />
         }
       >
-        <NeuralObservatoryCanvas scrollProgress={scrollProgress} theme={theme} />
+        <NeuralObservatoryCanvas
+          scrollProgress={scrollProgress}
+          theme={theme}
+          paused={!introComplete && !isNotFound}
+        />
       </Suspense>
 
       {/* Subtle Ambient Sage / Warm Alabaster Radial Wash & Micro-Grain */}
@@ -385,7 +408,7 @@ export default function App() {
         />
       )}
 
-      {!introComplete && (
+      {!introComplete && !isNotFound && (
         <Suspense
           fallback={
             <div
@@ -406,40 +429,53 @@ export default function App() {
         onOpenCommandPalette={() => setCommandOpen(true)}
         onNavigateSection={handleNavigateSection}
       />
-      <ScrollProgress
-        scrollProgress={scrollProgress}
-        activeSection={activeSection}
-        onNavigateSection={handleNavigateSection}
-      />
+      {!isNotFound && (
+        <ScrollProgress
+          scrollProgress={scrollProgress}
+          activeSection={activeSection}
+          onNavigateSection={handleNavigateSection}
+        />
+      )}
 
-      <main className="relative z-10">
-        <HeroSection />
-        <KineticRibbon />
-        <SectionMorph>
-          <AboutSection />
-        </SectionMorph>
-        <SectionMorph>
-          <ExperienceSection />
-        </SectionMorph>
-        <SectionMorph>
-          <SkillsSection />
-        </SectionMorph>
-        <SectionMorph>
-          <ProjectsSection
-            requestedProjectId={requestedProjectId}
-            onClearRequestedProject={handleClearRequestedProject}
-          />
-        </SectionMorph>
-        <SectionMorph>
-          <CertificationsSection />
-        </SectionMorph>
-        <SectionMorph>
-          <EducationSection />
-        </SectionMorph>
-        <SectionMorph>
-          <ContactSection />
-        </SectionMorph>
-      </main>
+      {isNotFound ? (
+        <NotFoundView
+          pathname={pathname}
+          onReturnHome={() => {
+            window.history.pushState({}, '', '/');
+            setPathname('/');
+          }}
+        />
+      ) : (
+        <main id="main-content" tabIndex={-1} className="relative z-10 focus:outline-none">
+          <HeroSection />
+          <KineticRibbon />
+          <SectionMorph>
+            <AboutSection />
+          </SectionMorph>
+          <SectionMorph>
+            <ExperienceSection />
+          </SectionMorph>
+          <SectionMorph>
+            <SkillsSection />
+          </SectionMorph>
+          <SectionMorph>
+            <ProjectsSection
+              requestedProjectId={requestedProjectId}
+              onClearRequestedProject={handleClearRequestedProject}
+              onModalOpenChange={setProjectModalOpen}
+            />
+          </SectionMorph>
+          <SectionMorph>
+            <CertificationsSection />
+          </SectionMorph>
+          <SectionMorph>
+            <EducationSection />
+          </SectionMorph>
+          <SectionMorph>
+            <ContactSection />
+          </SectionMorph>
+        </main>
+      )}
 
       <div className="relative z-10">
         <FooterSection />

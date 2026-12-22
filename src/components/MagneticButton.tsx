@@ -17,6 +17,7 @@ interface MagneticButtonProps {
   variant?: 'primary' | 'secondary';
   className?: string;
   type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
 }
 
 export const MagneticButton: React.FC<MagneticButtonProps> = ({
@@ -29,6 +30,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   variant = 'primary',
   className = '',
   type = 'button',
+  disabled = false,
 }) => {
   const { ref, offset, handlers } = useMagnetic(0.22);
   const [ripples, setRipples] = useState<Ripple[]>([]);
@@ -62,7 +64,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
       ? 'bg-[#4E6140] text-[#F7F5EF] hover:bg-[#3F4F33] shadow-[0_10px_26px_-10px_rgba(78,97,64,0.48)] font-semibold'
       : 'bg-[#FCFAF5] text-[#1A211C] border border-[#9CAF88]/55 hover:border-[#4E6140] hover:bg-[#EDF1E8] font-medium';
 
-  const combinedClass = `relative overflow-hidden inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-lg text-sm tracking-wide transition-[transform,filter,background-color,border-color,box-shadow] duration-200 ease-out whitespace-nowrap shrink-0 cursor-pointer ${baseStyles} ${className}`;
+  const combinedClass = `relative overflow-hidden inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-lg text-sm tracking-wide transition-[transform,filter,background-color,border-color,box-shadow] duration-200 ease-out whitespace-nowrap shrink-0 ${disabled ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'} ${baseStyles} ${className}`;
 
   const style: React.CSSProperties = {
     transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
@@ -109,7 +111,9 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
     <button
       ref={ref as React.RefObject<HTMLButtonElement>}
       type={type}
+      disabled={disabled}
       onClick={(e) => {
+        if (disabled) return;
         spawnRipple(e);
         onClick?.();
       }}

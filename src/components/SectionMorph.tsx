@@ -22,9 +22,9 @@ export const SectionMorph: React.FC<SectionMorphProps> = ({
     offset: ['start 96%', 'end 6%'],
   });
 
-  const y = useTransform(scrollYProgress, [0, 0.16, 0.84, 1], [30, 0, 0, -20]);
-  const scale = useTransform(scrollYProgress, [0, 0.18, 0.82, 1], [0.985, 1, 1, 0.992]);
-  const opacity = useTransform(scrollYProgress, [0, 0.14, 0.88, 1], [0.76, 1, 1, 0.82]);
+  const y = useTransform(scrollYProgress, [0, 0.14, 0.86, 1], [24, 0, 0, -16]);
+  const scale = useTransform(scrollYProgress, [0, 0.16, 0.84, 1], [0.99, 1, 1, 0.994]);
+  const opacity = useTransform(scrollYProgress, [0, 0.12, 0.9, 1], [0.9, 1, 1, 0.92]);
 
   if (reducedMotion) {
     return <div className={className}>{children}</div>;

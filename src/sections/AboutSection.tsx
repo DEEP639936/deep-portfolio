@@ -40,6 +40,8 @@ export const AboutSection: React.FC = () => {
                   src={ABOUT_VISUAL}
                   alt="Abstract translucent glass neural core sculpture"
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   onError={() => setImgFailed(true)}
                   className="w-full h-full object-cover object-center saturate-[0.35] hue-rotate-[-95deg] brightness-[0.95] contrast-[1.05]"
                 />

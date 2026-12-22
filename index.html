@@ -3,11 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F7F5EF" id="meta-theme-color" />
     <script>
       (function () {
         try {
           var t = localStorage.getItem('db_portfolio_theme_v1');
-          document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+          var mode = t === 'dark' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = mode;
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', mode === 'dark' ? '#0E130F' : '#F7F5EF');
         } catch (e) {
           document.documentElement.dataset.theme = 'light';
         }
@@ -18,25 +22,36 @@
       name="description"
       content="Portfolio of Deep Butani, AI/ML and Python Developer in Mumbai building FastAPI backends, computer vision platforms, and RAG-powered AI systems."
     />
+    <meta name="author" content="Deep Butani" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://deep-ai-ml-portfolio.vercel.app/" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Deep Butani" />
+    <meta property="og:url" content="https://deep-ai-ml-portfolio.vercel.app/" />
     <meta property="og:title" content="Deep Butani — AI/ML Developer &amp; Python Engineer" />
     <meta
       property="og:description"
-      content="Final-year B.Sc. AI & ML developer skilled in Python, FastAPI, REST APIs, SQL, GenAI, LLMs, RAG and NLP. Explore HazardLensAI and AttendX AI."
+      content="Final-year B.Sc. AI &amp; ML developer skilled in Python, FastAPI, REST APIs, SQL, GenAI, LLMs, RAG and NLP. Explore HazardLensAI and AttendX AI."
     />
-    <meta property="og:image" content="/assets/aistudio/Deep_Profile_d4014151.jpeg" />
+    <meta property="og:image" content="/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="Deep Butani — AI/ML Developer Botanical Observatory visual" />
+
+    <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Deep Butani — AI/ML Developer &amp; Python Engineer" />
     <meta
       name="twitter:description"
-      content="AI/ML Developer & Python Developer building scalable FastAPI backends, computer vision, and RAG systems."
+      content="AI/ML Developer &amp; Python Developer building scalable FastAPI backends, computer vision, and RAG systems."
     />
-    <meta name="twitter:image" content="/assets/aistudio/Deep_Profile_d4014151.jpeg" />
-    <meta name="theme-color" content="#F7F5EF" />
+    <meta name="twitter:image" content="/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Deep Butani — AI/ML Developer Botanical Observatory visual" />
 
     <!-- Sage & Off-White DB Monogram Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
 
     <!-- Typography: Self-hosted via @fontsource (Cormorant Garamond, Manrope, JetBrains Mono) in src/main.tsx -->
 
@@ -46,6 +61,7 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Deep Butani",
+        "url": "https://deep-ai-ml-portfolio.vercel.app/",
         "jobTitle": "AI/ML Developer | Python Developer",
         "email": "mailto:deepbutani18@gmail.com",
         "telephone": "+91 8369928795",

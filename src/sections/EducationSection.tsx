@@ -44,6 +44,8 @@ export const EducationSection: React.FC = () => {
                 src={EDUCATION_VISUAL}
                 alt=""
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 onError={() => setImgFailed(true)}
                 className="w-full h-full object-cover object-right opacity-25 saturate-[0.3] hue-rotate-[-95deg]"
               />

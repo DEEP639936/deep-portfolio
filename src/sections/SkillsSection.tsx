@@ -91,7 +91,7 @@ export const SkillsSection: React.FC = () => {
             aria-label="Filter skills by category"
             className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#EDF1E8] border border-[#9CAF88]/35"
           >
-            {FILTER_CATEGORIES.map((cat) => {
+            {FILTER_CATEGORIES.map((cat, tabIdx) => {
               const isSelected = selectedCategory === cat.id;
               return (
                 <button
@@ -99,6 +99,24 @@ export const SkillsSection: React.FC = () => {
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
+                  tabIndex={isSelected ? 0 : -1}
+                  onKeyDown={(e) => {
+                    let nextIdx = -1;
+                    if (e.key === 'ArrowRight') nextIdx = (tabIdx + 1) % FILTER_CATEGORIES.length;
+                    else if (e.key === 'ArrowLeft')
+                      nextIdx = (tabIdx - 1 + FILTER_CATEGORIES.length) % FILTER_CATEGORIES.length;
+                    if (nextIdx >= 0) {
+                      e.preventDefault();
+                      const nextCat = FILTER_CATEGORIES[nextIdx].id;
+                      setSelectedCategory(nextCat);
+                      const nextVisible = filterSkillNodes(nextCat, SKILL_NODES);
+                      if (nextVisible.length > 0 && !nextVisible.some((n) => n.id === pinnedNodeId)) {
+                        setPinnedNodeId(nextVisible[0].id);
+                      }
+                      const parent = e.currentTarget.parentElement;
+                      parent?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIdx]?.focus();
+                    }
+                  }}
                   onClick={() => {
                     setSelectedCategory(cat.id);
                     const nextVisible = filterSkillNodes(cat.id, SKILL_NODES);
@@ -343,7 +361,7 @@ export const SkillsSection: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {TECHNICAL_SKILL_GROUPS.filter(
             (g) => selectedCategory === 'All' || g.category === selectedCategory
-          ).map((group, idx) => (
+          ).map((group) => (
             <div
               key={group.title}
               className="group observatory-panel rounded-2xl p-6 flex flex-col gap-4 hover:border-[#4E6140]/55 transition-colors"
@@ -358,15 +376,10 @@ export const SkillsSection: React.FC = () => {
                   </h3>
                 </div>
                 <span className="text-[11px] font-mono-label tabular-nums text-[#4E6140] shrink-0">
-                  0{group.items.length}
+                  {String(group.items.length).padStart(2, '0')}
                 </span>
               </div>
-              <div className="h-[2px] w-full bg-[#9CAF88]/25 overflow-hidden rounded-full">
-                <div
-                  className="h-full bg-gradient-to-r from-[#4E6140] to-[#9CAF88]"
-                  style={{ width: `${Math.min(100, 62 + ((idx * 11) % 36))}%` }}
-                />
-              </div>
+              <div className="h-px w-full bg-[#9CAF88]/30" aria-hidden="true" />
               <p className="text-sm text-[#3F4A41] leading-relaxed">
                 {group.items.join(' · ')}
               </p>

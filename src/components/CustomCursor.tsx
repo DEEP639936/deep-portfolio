@@ -8,6 +8,7 @@ export const CustomCursor: React.FC = () => {
   const [expanded, setExpanded] = useState(false);
   const dotRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
+  const expandedRef = useRef(false);
 
   useEffect(() => {
     if (reducedMotion || typeof window === 'undefined') return;
@@ -21,6 +22,32 @@ export const CustomCursor: React.FC = () => {
     let ringY = -100;
     let hasMoved = false;
     let rafId = 0;
+    let animating = false;
+
+    const animateRing = () => {
+      const dx = mouseX - ringX;
+      const dy = mouseY - ringY;
+      ringX += dx * 0.16;
+      ringY += dy * 0.16;
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+      }
+      if (Math.abs(dx) < 0.15 && Math.abs(dy) < 0.15) {
+        ringX = mouseX;
+        ringY = mouseY;
+        animating = false;
+        rafId = 0;
+        return;
+      }
+      rafId = window.requestAnimationFrame(animateRing);
+    };
+
+    const startLoop = () => {
+      if (!animating) {
+        animating = true;
+        rafId = window.requestAnimationFrame(animateRing);
+      }
+    };
 
     const onMove = (e: MouseEvent) => {
       mouseX = e.clientX;
@@ -39,23 +66,17 @@ export const CustomCursor: React.FC = () => {
       const isInteractive = Boolean(
         target?.closest('a, button, input, textarea, [data-interactive="true"]')
       );
-      setExpanded(isInteractive);
-    };
-
-    const animateRing = () => {
-      ringX += (mouseX - ringX) * 0.16;
-      ringY += (mouseY - ringY) * 0.16;
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+      if (expandedRef.current !== isInteractive) {
+        expandedRef.current = isInteractive;
+        setExpanded(isInteractive);
       }
-      rafId = window.requestAnimationFrame(animateRing);
+      startLoop();
     };
 
     window.addEventListener('mousemove', onMove, { passive: true });
-    rafId = window.requestAnimationFrame(animateRing);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('mousemove', onMove);
     };
   }, [reducedMotion]);

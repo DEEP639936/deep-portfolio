@@ -83,18 +83,19 @@ export const HazardLensPreview: React.FC<HazardLensPreviewProps> = ({
           </span>
           <div className="flex items-center gap-1.5">
             {ILLUSTRATIVE_HAZARDS.map((h, idx) => (
-              <button
-                key={h.id}
-                type="button"
-                onClick={() => setSelectedIdx(idx)}
-                className={`px-2.5 py-1 text-[11px] font-mono-label rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                  idx === selectedIdx
-                    ? 'bg-[#9CAF88] text-[#141B16] font-semibold'
-                    : 'text-[#DCE4D3]/85 hover:text-[#F7F5EF] bg-white/[0.06]'
-                }`}
-              >
-                {h.label}
-              </button>
+                <button
+                  key={h.id}
+                  type="button"
+                  aria-pressed={idx === selectedIdx}
+                  onClick={() => setSelectedIdx(idx)}
+                  className={`px-2.5 py-1 text-[11px] font-mono-label rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                    idx === selectedIdx
+                      ? 'bg-[#9CAF88] text-[#141B16] font-semibold'
+                      : 'text-[#DCE4D3]/85 hover:text-[#F7F5EF] bg-white/[0.06]'
+                  }`}
+                >
+                  {h.label}
+                </button>
             ))}
           </div>
         </div>
@@ -105,6 +106,8 @@ export const HazardLensPreview: React.FC<HazardLensPreviewProps> = ({
               src={image}
               alt={imageAlt}
               referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
               onError={() => setImgFailed(true)}
               className="w-full h-full object-cover object-center brightness-[0.86] contrast-[1.06] saturate-[0.82]"
             />
@@ -157,8 +160,17 @@ export const HazardLensPreview: React.FC<HazardLensPreviewProps> = ({
               return (
                 <g
                   key={hazard.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Inspect ${hazard.label}`}
                   onClick={() => setSelectedIdx(idx)}
-                  className="cursor-pointer"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedIdx(idx);
+                    }
+                  }}
+                  className="cursor-pointer focus:outline-none"
                 >
                   <rect
                     x={x}

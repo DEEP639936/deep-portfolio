@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Icon } from './icons/LuxuryIcons';
 import { SectionId } from '../data/portfolio';
 import { triggerResumeDownload } from '../utils/resumeTrigger';
@@ -30,6 +30,15 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [downloadState, setDownloadState] = useState<'idle' | 'loading' | 'done'>('idle');
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
   const handleResumeDownload = async () => {
     if (downloadState === 'loading') return;
@@ -81,6 +90,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 key={link.id}
                 href={`#${link.id}`}
                 onClick={(e) => handleNavClick(e, link.id)}
+                aria-current={isActive ? 'location' : undefined}
                 className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'text-[#1A211C]'
@@ -119,7 +129,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={handleThemeClick}
             aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
             title={theme === 'light' ? 'Dark Mode' : 'Light Mode'}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#9CAF88]/45 bg-[#FCFAF5] text-[#1A211C] hover:border-[#4E6140] hover:bg-[#EDF1E8] transition-colors shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-lg border border-[#9CAF88]/45 bg-[#FCFAF5] text-[#1A211C] hover:border-[#4E6140] hover:bg-[#EDF1E8] transition-colors shrink-0 cursor-pointer"
           >
             {theme === 'light' ? (
               <Icon name="moon" size={15} tone="sage" />
@@ -153,8 +163,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-nav"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#9CAF88]/50 text-[#1A211C] hover:border-[#4E6140] transition-colors shrink-0 cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#9CAF88]/50 text-[#1A211C] hover:border-[#4E6140] transition-colors shrink-0 cursor-pointer"
           >
             {mobileOpen ? (
               <Icon name="close" size={18} tone="ink" />
@@ -168,6 +179,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <nav
+          id="mobile-nav"
           aria-label="Mobile navigation"
           className="md:hidden border-t border-[#9CAF88]/30 bg-[#F7F5EF] px-6 py-5 flex flex-col gap-3"
         >

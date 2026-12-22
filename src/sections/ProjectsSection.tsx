@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Icon } from '../components/icons/LuxuryIcons';
@@ -11,17 +11,21 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 interface ProjectsSectionProps {
   requestedProjectId?: 'hazardlens' | 'attendx' | null;
   onClearRequestedProject?: () => void;
+  onModalOpenChange?: (open: boolean) => void;
 }
 
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   requestedProjectId = null,
   onClearRequestedProject,
+  onModalOpenChange,
 }) => {
   const reducedMotion = useReducedMotion();
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
   );
   const [modalImgError, setModalImgError] = useState(false);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!requestedProjectId) return;
@@ -37,15 +41,22 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   }, [selectedProject]);
 
   useEffect(() => {
+    onModalOpenChange?.(Boolean(selectedProject));
     if (!selectedProject) return;
+    lastTriggerRef.current = document.activeElement as HTMLElement | null;
+    window.setTimeout(() => closeBtnRef.current?.focus(), 30);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSelectedProject(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedProject]);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      onModalOpenChange?.(false);
+      lastTriggerRef.current?.focus();
+    };
+  }, [selectedProject, onModalOpenChange]);
 
   return (
     <section
@@ -227,6 +238,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl observatory-panel-gold bg-[#FCFAF5] border border-[#9CAF88]/55 p-6 sm:p-8 flex flex-col gap-6"
             >
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={() => setSelectedProject(null)}
                 aria-label="Close case study modal"

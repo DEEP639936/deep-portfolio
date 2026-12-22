@@ -71,6 +71,8 @@ export const AttendXPreview: React.FC<AttendXPreviewProps> = ({
               src={image}
               alt={imageAlt}
               referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
               onError={() => setImgFailed(true)}
               className="w-full h-full object-cover object-center brightness-[0.86] contrast-[1.06] saturate-[0.78]"
             />

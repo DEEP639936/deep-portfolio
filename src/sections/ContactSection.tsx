@@ -303,10 +303,12 @@ export const ContactSection: React.FC = () => {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
                 autoComplete="name"
-                className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-sm text-[#1A211C] placeholder:text-[#78857A] focus:border-[#4E6140] transition-colors"
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-sm text-[#1A211C] placeholder:text-[#5E6B60] focus:border-[#4E6140] transition-colors"
               />
               {errors.name && (
-                <p role="alert" className="text-xs text-[#9A3412]">
+                <p id="contact-name-error" role="alert" className="text-xs text-[#9A3412]">
                   {errors.name}
                 </p>
               )}
@@ -326,10 +328,12 @@ export const ContactSection: React.FC = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@domain.com"
                 autoComplete="email"
-                className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-sm text-[#1A211C] placeholder:text-[#78857A] focus:border-[#4E6140] transition-colors"
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-sm text-[#1A211C] placeholder:text-[#5E6B60] focus:border-[#4E6140] transition-colors"
               />
               {errors.email && (
-                <p role="alert" className="text-xs text-[#9A3412]">
+                <p id="contact-email-error" role="alert" className="text-xs text-[#9A3412]">
                   {errors.email}
                 </p>
               )}
@@ -349,10 +353,12 @@ export const ContactSection: React.FC = () => {
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Project collaboration or role inquiry"
-              className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-sm text-[#1A211C] placeholder:text-[#78857A] focus:border-[#4E6140] transition-colors"
+              aria-invalid={Boolean(errors.subject)}
+              aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
+              className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-sm text-[#1A211C] placeholder:text-[#5E6B60] focus:border-[#4E6140] transition-colors"
             />
             {errors.subject && (
-              <p role="alert" className="text-xs text-[#9A3412]">
+              <p id="contact-subject-error" role="alert" className="text-xs text-[#9A3412]">
                 {errors.subject}
               </p>
             )}
@@ -371,10 +377,12 @@ export const ContactSection: React.FC = () => {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Share details about your team, timeline, or project..."
-              className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-sm text-[#1A211C] placeholder:text-[#78857A] focus:border-[#4E6140] resize-y transition-colors"
+              aria-invalid={Boolean(errors.message)}
+              aria-describedby={errors.message ? 'contact-message-error' : undefined}
+              className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-sm text-[#1A211C] placeholder:text-[#5E6B60] focus:border-[#4E6140] resize-y transition-colors"
             />
             {errors.message && (
-              <p role="alert" className="text-xs text-[#9A3412]">
+              <p id="contact-message-error" role="alert" className="text-xs text-[#9A3412]">
                 {errors.message}
               </p>
             )}
@@ -384,7 +392,8 @@ export const ContactSection: React.FC = () => {
             <MagneticButton
               type="submit"
               variant="primary"
-              className="cursor-pointer"
+              disabled={submitState.status === 'sending'}
+              className={submitState.status === 'sending' ? '' : 'cursor-pointer'}
             >
               {submitState.status === 'sending' ? (
                 <>
