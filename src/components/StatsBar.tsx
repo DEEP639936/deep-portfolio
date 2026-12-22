@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { CERTIFICATIONS, PROJECTS } from '../data/portfolio';
+import { CERTIFICATIONS } from '../data/portfolio';
 import { Icon, IconBadge, type IconName } from './icons/LuxuryIcons';
 
 interface StatConfig {
@@ -16,11 +16,11 @@ interface StatConfig {
 const STATS: StatConfig[] = [
   {
     id: 'projects',
-    target: PROJECTS.length,
-    suffix: '',
-    padZero: true,
+    target: 10,
+    suffix: '+',
+    padZero: false,
     label: 'Projects Deployed',
-    detail: 'HazardLensAI & AttendX AI',
+    detail: 'Including HazardLensAI & AttendX AI',
     icon: 'layers',
   },
   {

@@ -215,7 +215,7 @@ export const SecretTerminal: React.FC<SecretTerminalProps> = ({
     if (cmd === 'stats') {
       push(
         'output',
-        'Flagship Apps: 02  |  Models & Pipelines: 06+  |  Years Learning: 02+  |  Certifications: 06'
+        'Projects Deployed: 10+  |  Models & Pipelines: 06+  |  Years Learning: 02+  |  Certifications: 06'
       );
       return;
     }

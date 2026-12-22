@@ -27,6 +27,7 @@ import { useTheme } from './hooks/useTheme';
 import { useKonamiCode } from './hooks/useKonamiCode';
 import { PORTFOLIO_PROFILE, SectionId } from './data/portfolio';
 import { triggerResumeDownload } from './utils/resumeTrigger';
+import { buildGmailComposeUrl, copyTextSafely } from './utils/clipboard';
 import {
   clearIntroSeenInSession,
   hasSeenIntroInSession,
@@ -68,20 +69,34 @@ export default function App() {
     'hazardlens' | 'attendx' | null
   >(null);
   const [morphPulseKey, setMorphPulseKey] = useState(0);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{
+    message: string;
+    actionLabel?: string;
+    actionHref?: string;
+  } | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
-  const showToast = useCallback((msg: string) => {
-    setToastMessage(msg);
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = window.setTimeout(() => {
-      setToastMessage(null);
-      toastTimerRef.current = null;
-    }, 2800);
-  }, []);
+  const showToast = useCallback(
+    (
+      message: string,
+      options?: { actionLabel?: string; actionHref?: string; duration?: number }
+    ) => {
+      setToast({
+        message,
+        actionLabel: options?.actionLabel,
+        actionHref: options?.actionHref,
+      });
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      toastTimerRef.current = window.setTimeout(() => {
+        setToast(null);
+        toastTimerRef.current = null;
+      }, options?.duration ?? 2800);
+    },
+    []
+  );
 
   useEffect(() => {
     return () => {
@@ -121,14 +136,34 @@ export default function App() {
   );
 
   const handleCopyEmail = useCallback(() => {
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard
-        .writeText(PORTFOLIO_PROFILE.email)
-        .then(() => showToast(`Email copied · ${PORTFOLIO_PROFILE.email}`))
-        .catch(() => showToast(PORTFOLIO_PROFILE.email));
-    } else {
-      showToast(PORTFOLIO_PROFILE.email);
-    }
+    void copyTextSafely(PORTFOLIO_PROFILE.email).then((ok) => {
+      showToast(
+        ok
+          ? `Email copied · ${PORTFOLIO_PROFILE.email}`
+          : PORTFOLIO_PROFILE.email,
+        {
+          actionLabel: 'Open Gmail',
+          actionHref: buildGmailComposeUrl(PORTFOLIO_PROFILE.email),
+          duration: 5000,
+        }
+      );
+    });
+  }, [showToast]);
+
+  // Listen for clicks on any email icon button across Contact & Footer sections
+  useEffect(() => {
+    const onEmailAction = (event: Event) => {
+      const custom = event as CustomEvent<{ email?: string; copied?: boolean }>;
+      const email = custom.detail?.email || PORTFOLIO_PROFILE.email;
+      const copied = custom.detail?.copied !== false;
+      showToast(copied ? `Email copied · ${email}` : email, {
+        actionLabel: 'Open Gmail',
+        actionHref: buildGmailComposeUrl(email),
+        duration: 5200,
+      });
+    };
+    window.addEventListener('db:email-action', onEmailAction);
+    return () => window.removeEventListener('db:email-action', onEmailAction);
   }, [showToast]);
 
   const handleDownloadResume = useCallback(() => {
@@ -439,7 +474,7 @@ export default function App() {
 
       {/* Sleek Status Toast */}
       <AnimatePresence>
-        {toastMessage && (
+        {toast && (
           <motion.div
             role="status"
             aria-live="polite"
@@ -447,10 +482,21 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[110] inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-[#9CAF88]/55 bg-[#161D18] text-[#F7F5EF] shadow-xl text-xs font-mono-label whitespace-nowrap"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[110] inline-flex items-center gap-3 px-4 py-2.5 rounded-xl border border-[#9CAF88]/55 bg-[#161D18] text-[#F7F5EF] shadow-xl text-xs font-mono-label max-w-[calc(100vw-2rem)]"
           >
             <Icon name="sparkles" size={14} tone="dark" />
-            <span>{toastMessage}</span>
+            <span className="truncate">{toast.message}</span>
+            {toast.actionHref && toast.actionLabel && (
+              <a
+                href={toast.actionHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#9CAF88]/45 bg-[#243026] text-[#D5E0C9] hover:text-[#FCFAF5] hover:border-[#9CAF88] transition-colors whitespace-nowrap"
+              >
+                <span>{toast.actionLabel}</span>
+                <Icon name="external" size={12} tone="dark" />
+              </a>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

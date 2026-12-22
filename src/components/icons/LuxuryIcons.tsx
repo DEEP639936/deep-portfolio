@@ -1,4 +1,5 @@
-import React, { useId } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { copyTextSafely } from '../../utils/clipboard';
 
 /**
  * Centralized styling tokens for the custom luxury SVG icon system.
@@ -583,20 +584,56 @@ export const SocialIconButton: React.FC<SocialIconButtonProps> = ({
   tooltip,
 }) => {
   const isMail = href.startsWith('mailto:');
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!isMail) return;
+    const email = href.replace(/^mailto:/i, '').split('?')[0];
+    if (!email) return;
+
+    // Copy immediately & emit toast event with Gmail compose link so clicking works even without a default desktop mail app
+    void copyTextSafely(email).then((ok) => {
+      setCopied(ok);
+      window.dispatchEvent(
+        new CustomEvent('db:email-action', { detail: { email, copied: ok } })
+      );
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      timerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        timerRef.current = null;
+      }, 2200);
+    });
+
+    // Keep native mailto behavior untouched so desktop mail apps still open when configured
+    void e;
+  };
+
   return (
     <a
       href={href}
       target={isMail ? undefined : '_blank'}
       rel={isMail ? undefined : 'noopener noreferrer'}
+      onClick={handleClick}
       aria-label={label}
       className="group relative inline-flex items-center justify-center w-10 h-10 rounded-xl luxury-icon-badge luxury-icon-badge-glass luxury-icon-badge-hover focus-visible:outline-2 focus-visible:outline-[#4E6140] focus-visible:outline-offset-2"
     >
-      <Icon name={icon} size={18} tone="sage" glow />
+      <Icon name={copied ? 'check' : icon} size={18} tone="sage" glow />
       <span
         role="tooltip"
         className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-md bg-[#1A211C] text-[#F7F5EF] text-[10px] font-mono-label tracking-wider whitespace-nowrap opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-200 shadow-sm"
       >
-        {tooltip}
+        {copied ? 'Copied!' : tooltip}
       </span>
     </a>
   );

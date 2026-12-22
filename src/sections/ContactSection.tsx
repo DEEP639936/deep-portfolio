@@ -6,6 +6,7 @@ import {
   validateContactForm,
 } from '../utils/portfolioLogic';
 import { MagneticButton } from '../components/MagneticButton';
+import { copyTextSafely } from '../utils/clipboard';
 
 type SubmitState =
   | { status: 'idle' }
@@ -30,12 +31,15 @@ export const ContactSection: React.FC = () => {
   const [submitState, setSubmitState] = useState<SubmitState>({ status: 'idle' });
 
   const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(PORTFOLIO_PROFILE.email);
-      setCopied(true);
+    const ok = await copyTextSafely(PORTFOLIO_PROFILE.email);
+    setCopied(ok);
+    window.dispatchEvent(
+      new CustomEvent('db:email-action', {
+        detail: { email: PORTFOLIO_PROFILE.email, copied: ok },
+      })
+    );
+    if (ok) {
       window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setCopied(false);
     }
   };
 
@@ -157,6 +161,7 @@ export const ContactSection: React.FC = () => {
           <div className="flex flex-col gap-3">
             <a
               href={`mailto:${PORTFOLIO_PROFILE.email}`}
+              onClick={() => void handleCopyEmail()}
               className="group inline-flex items-center gap-3 font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#1A211C] hover:text-[#4E6140] transition-colors break-all"
             >
               <span className="relative">
