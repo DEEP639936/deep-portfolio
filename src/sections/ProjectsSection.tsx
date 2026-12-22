@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Icon } from '../components/icons/LuxuryIcons';
 import { PROJECTS, ProjectItem } from '../data/portfolio';
@@ -7,12 +8,29 @@ import { HazardLensPreview } from '../components/HazardLensPreview';
 import { AttendXPreview } from '../components/AttendXPreview';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
-export const ProjectsSection: React.FC = () => {
+interface ProjectsSectionProps {
+  requestedProjectId?: 'hazardlens' | 'attendx' | null;
+  onClearRequestedProject?: () => void;
+}
+
+export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
+  requestedProjectId = null,
+  onClearRequestedProject,
+}) => {
   const reducedMotion = useReducedMotion();
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
   );
   const [modalImgError, setModalImgError] = useState(false);
+
+  useEffect(() => {
+    if (!requestedProjectId) return;
+    const match = PROJECTS.find((p) => p.id === requestedProjectId);
+    if (match) {
+      setSelectedProject(match);
+    }
+    onClearRequestedProject?.();
+  }, [requestedProjectId, onClearRequestedProject]);
 
   useEffect(() => {
     setModalImgError(false);
@@ -172,11 +190,13 @@ export const ProjectsSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Expand-on-Click Case-Study Modal */}
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            key="project-modal-backdrop"
+      {/* Expand-on-Click Case-Study Modal (portaled to body above SectionMorph transforms) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedProject && (
+              <motion.div
+                key="project-modal-backdrop"
             role="dialog"
             aria-modal="true"
             aria-labelledby="project-modal-title"
@@ -185,7 +205,8 @@ export const ProjectsSection: React.FC = () => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#141B16]/72 overflow-y-auto"
+            data-lenis-prevent
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#141B16]/72 overflow-y-auto overscroll-contain"
           >
             <motion.div
               key={selectedProject.id}
@@ -202,7 +223,8 @@ export const ProjectsSection: React.FC = () => {
               }
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl observatory-panel-gold bg-[#FCFAF5] border border-[#9CAF88]/55 p-6 sm:p-8 flex flex-col gap-6"
+              data-lenis-prevent
+              className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl observatory-panel-gold bg-[#FCFAF5] border border-[#9CAF88]/55 p-6 sm:p-8 flex flex-col gap-6"
             >
               <button
                 type="button"
@@ -331,9 +353,11 @@ export const ProjectsSection: React.FC = () => {
                 </a>
               </div>
             </motion.div>
-          </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   );
 };

@@ -3,8 +3,14 @@ import { Icon } from './icons/LuxuryIcons';
 import { SectionId } from '../data/portfolio';
 import { triggerResumeDownload } from '../utils/resumeTrigger';
 
+import { ThemeMode } from '../hooks/useTheme';
+
 interface NavbarProps {
   activeSection: SectionId;
+  theme: ThemeMode;
+  onToggleTheme: (origin: { x: number; y: number }) => void;
+  onOpenCommandPalette: () => void;
+  onNavigateSection: (id: SectionId) => void;
 }
 
 const NAV_LINKS: { id: SectionId; label: string }[] = [
@@ -15,7 +21,13 @@ const NAV_LINKS: { id: SectionId; label: string }[] = [
   { id: 'contact', label: 'Contact' },
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  activeSection,
+  theme,
+  onToggleTheme,
+  onOpenCommandPalette,
+  onNavigateSection,
+}) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [downloadState, setDownloadState] = useState<'idle' | 'loading' | 'done'>('idle');
 
@@ -31,12 +43,27 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
     }
   };
 
+  const handleThemeClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    onToggleTheme({
+      x: rect.left + rect.width * 0.5,
+      y: rect.top + rect.height * 0.5,
+    });
+  };
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: SectionId) => {
+    e.preventDefault();
+    onNavigateSection(id);
+    setMobileOpen(false);
+  };
+
   return (
     <header className="fixed top-0 left-0 right-0 z-40 border-b border-[#9CAF88]/30 bg-[#F7F5EF]">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#hero"
+          onClick={(e) => handleNavClick(e, 'hero')}
           className="font-display text-xl font-semibold tracking-tight text-[#1A211C] hover:text-[#4E6140] transition-colors whitespace-nowrap shrink-0"
         >
           Deep Butani
@@ -45,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
         {/* Zone 2: 5 concise single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#525D54]"
+          className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-[#525D54]"
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
@@ -53,6 +80,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
               <a
                 key={link.id}
                 href={`#${link.id}`}
+                onClick={(e) => handleNavClick(e, link.id)}
                 className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'text-[#1A211C]'
@@ -71,8 +99,35 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
           })}
         </nav>
 
-        {/* Zone 3: 1 Primary Action + Mobile Menu Trigger */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Command Palette, Theme Toggle, Primary Action & Mobile Menu */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            aria-label="Open command palette (Ctrl+K)"
+            title="Command Palette (Ctrl/Cmd + K)"
+            className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-[#9CAF88]/45 bg-[#FCFAF5] text-[#525D54] hover:border-[#4E6140] hover:text-[#1A211C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Icon name="search" size={14} tone="sage" />
+            <span className="hidden lg:inline text-[11px] font-mono-label tracking-wider">
+              ⌘K
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleThemeClick}
+            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            title={theme === 'light' ? 'Dark Mode' : 'Light Mode'}
+            className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#9CAF88]/45 bg-[#FCFAF5] text-[#1A211C] hover:border-[#4E6140] hover:bg-[#EDF1E8] transition-colors shrink-0 cursor-pointer"
+          >
+            {theme === 'light' ? (
+              <Icon name="moon" size={15} tone="sage" />
+            ) : (
+              <Icon name="sun" size={15} tone="sage" glow />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={handleResumeDownload}
@@ -99,12 +154,12 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#9CAF88]/50 text-[#1A211C] hover:border-[#4E6140] transition-colors"
+            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#9CAF88]/50 text-[#1A211C] hover:border-[#4E6140] transition-colors shrink-0 cursor-pointer"
           >
             {mobileOpen ? (
-              <Icon name="close" size={20} tone="ink" />
+              <Icon name="close" size={18} tone="ink" />
             ) : (
-              <Icon name="menu" size={20} tone="ink" />
+              <Icon name="menu" size={18} tone="ink" />
             )}
           </button>
         </div>
@@ -120,7 +175,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
             <a
               key={link.id}
               href={`#${link.id}`}
-              onClick={() => setMobileOpen(false)}
+              onClick={(e) => handleNavClick(e, link.id)}
               className={`py-2 text-base font-medium transition-colors ${
                 activeSection === link.id
                   ? 'text-[#4E6140] font-semibold'

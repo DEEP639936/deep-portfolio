@@ -6,6 +6,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 
 interface NeuralObservatoryCanvasProps {
   scrollProgress: number;
+  theme?: 'light' | 'dark';
 }
 
 const SAGE = new THREE.Color('#9CAF88');
@@ -32,12 +33,15 @@ interface NodeSeed {
 
 export const NeuralObservatoryCanvas: React.FC<
   NeuralObservatoryCanvasProps
-> = ({ scrollProgress }) => {
+> = ({ scrollProgress, theme = 'light' }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
 
   const scrollRef = useRef(scrollProgress);
   scrollRef.current = scrollProgress;
+
+  const themeRef = useRef<'light' | 'dark'>(theme);
+  themeRef.current = theme;
 
   const reducedRef = useRef(reducedMotion);
   reducedRef.current = reducedMotion;
@@ -68,9 +72,12 @@ export const NeuralObservatoryCanvas: React.FC<
     const nodeCount = isMobile ? 48 : 112;
     const starCount = isMobile ? 160 : 420;
 
+    const bgLight = new THREE.Color(0xf7f5ef);
+    const bgDark = new THREE.Color(0x0e130f);
+    const initialBg = themeRef.current === 'dark' ? bgDark.clone() : bgLight.clone();
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf7f5ef);
-    scene.fog = new THREE.FogExp2(0xf7f5ef, 0.028);
+    scene.background = initialBg;
+    scene.fog = new THREE.FogExp2(initialBg.getHex(), 0.028);
 
     const camera = new THREE.PerspectiveCamera(
       48,
@@ -506,6 +513,27 @@ export const NeuralObservatoryCanvas: React.FC<
     function updateScene(elapsed: number, delta: number) {
       const progress = scrollRef.current;
       const camData = interpolateObservatoryCamera(progress);
+      const isDark = themeRef.current === 'dark';
+
+      // Smooth theme transition inside the 3D scene
+      const targetBg = isDark ? bgDark : bgLight;
+      const bgLerp = 1 - Math.exp(-6.5 * delta);
+      if (scene.background instanceof THREE.Color) {
+        scene.background.lerp(targetBg, bgLerp);
+      }
+      if (scene.fog instanceof THREE.FogExp2) {
+        scene.fog.color.lerp(targetBg, bgLerp);
+      }
+      hemiLight.intensity = THREE.MathUtils.lerp(
+        hemiLight.intensity,
+        isDark ? 0.65 : 1.35,
+        bgLerp
+      );
+      starMat.opacity = THREE.MathUtils.lerp(
+        starMat.opacity,
+        isDark ? 0.68 : 0.48,
+        bgLerp
+      );
 
       // Smooth pointer parallax
       const damp = 1 - Math.exp(-3.5 * delta);
@@ -759,10 +787,12 @@ export const NeuralObservatoryCanvas: React.FC<
     >
       <div ref={mountRef} className="absolute inset-0" />
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 transition-opacity duration-500"
         style={{
           background:
-            'radial-gradient(ellipse 68% 72% at 24% 44%, rgba(247, 245, 239, 0.72) 0%, rgba(247, 245, 239, 0.34) 52%, rgba(247, 245, 239, 0.78) 100%)',
+            theme === 'dark'
+              ? 'radial-gradient(ellipse 68% 72% at 24% 44%, rgba(14, 19, 15, 0.76) 0%, rgba(14, 19, 15, 0.52) 52%, rgba(14, 19, 15, 0.84) 100%)'
+              : 'radial-gradient(ellipse 68% 72% at 24% 44%, rgba(247, 245, 239, 0.72) 0%, rgba(247, 245, 239, 0.34) 52%, rgba(247, 245, 239, 0.78) 100%)',
         }}
       />
     </div>

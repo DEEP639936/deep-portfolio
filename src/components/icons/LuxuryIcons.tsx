@@ -35,7 +35,13 @@ export type IconName =
   | 'volume-on'
   | 'volume-off'
   | 'loader'
-  | 'diamond';
+  | 'diamond'
+  | 'sun'
+  | 'moon'
+  | 'search'
+  | 'terminal'
+  | 'sparkles'
+  | 'command';
 
 export type IconTone = 'sage' | 'light' | 'dark' | 'ink' | 'muted';
 
@@ -108,8 +114,16 @@ export const Icon: React.FC<IconProps> = ({
     >
       <defs>
         <linearGradient id={gradId} x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={palette.from} />
-          <stop offset="100%" stopColor={palette.to} />
+          <stop
+            offset="0%"
+            stopColor={palette.from}
+            className={tone === 'ink' ? 'li-stop-ink-from' : undefined}
+          />
+          <stop
+            offset="100%"
+            stopColor={palette.to}
+            className={tone === 'ink' ? 'li-stop-ink-to' : undefined}
+          />
         </linearGradient>
       </defs>
 
@@ -360,6 +374,67 @@ export const Icon: React.FC<IconProps> = ({
           d="M12 3.5L20.5 12L12 20.5L3.5 12L12 3.5Z"
           fill={softFill}
           fillOpacity={fOp}
+          {...common}
+        />
+      )}
+
+      {name === 'sun' && (
+        <>
+          <circle cx="12" cy="12" r="4.2" fill={softFill} fillOpacity={fOp * 1.1} {...common} />
+          <path
+            d="M12 2.8V5.2M12 18.8V21.2M4.9 4.9L6.6 6.6M17.4 17.4L19.1 19.1M2.8 12H5.2M18.8 12H21.2M4.9 19.1L6.6 17.4M17.4 6.6L19.1 4.9"
+            {...common}
+          />
+        </>
+      )}
+
+      {name === 'moon' && (
+        <path
+          d="M19.8 14.3A7.8 7.8 0 0 1 9.7 4.2A7.8 7.8 0 1 0 19.8 14.3Z"
+          fill={softFill}
+          fillOpacity={fOp}
+          {...common}
+        />
+      )}
+
+      {name === 'search' && (
+        <>
+          <circle cx="11" cy="11" r="6.5" fill={softFill} fillOpacity={fOp * 0.8} {...common} />
+          <path d="M16 16L20.5 20.5" {...common} />
+        </>
+      )}
+
+      {name === 'terminal' && (
+        <>
+          <rect
+            x="3.5"
+            y="4.5"
+            width="17"
+            height="15"
+            rx="2.6"
+            fill={softFill}
+            fillOpacity={fOp * 0.85}
+            {...common}
+          />
+          <path d="M7.8 9.5L10.8 12L7.8 14.5M12.5 14.5H16.2" {...common} />
+        </>
+      )}
+
+      {name === 'sparkles' && (
+        <>
+          <path
+            d="M12 3.2L13.8 8.6L19.2 10.4L13.8 12.2L12 17.6L10.2 12.2L4.8 10.4L10.2 8.6L12 3.2Z"
+            fill={softFill}
+            fillOpacity={fOp}
+            {...common}
+          />
+          <path d="M18.2 15.8L18.9 18L21 18.7L18.9 19.4L18.2 21.6L17.5 19.4L15.4 18.7L17.5 18L18.2 15.8Z" {...common} />
+        </>
+      )}
+
+      {name === 'command' && (
+        <path
+          d="M15 6A3 3 0 1 1 18 9H6A3 3 0 1 1 9 6V18A3 3 0 1 1 6 15H18A3 3 0 1 1 15 18V6Z"
           {...common}
         />
       )}

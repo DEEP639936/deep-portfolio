@@ -4,11 +4,13 @@ import { SECTIONS_META, SectionId } from '../data/portfolio';
 interface ScrollProgressProps {
   scrollProgress: number;
   activeSection: SectionId;
+  onNavigateSection?: (id: SectionId) => void;
 }
 
 export const ScrollProgress: React.FC<ScrollProgressProps> = ({
   scrollProgress,
   activeSection,
+  onNavigateSection,
 }) => {
   return (
     <>
@@ -34,6 +36,12 @@ export const ScrollProgress: React.FC<ScrollProgressProps> = ({
             <a
               key={sec.id}
               href={`#${sec.id}`}
+              onClick={(e) => {
+                if (onNavigateSection) {
+                  e.preventDefault();
+                  onNavigateSection(sec.id);
+                }
+              }}
               aria-label={`Jump to ${sec.label}`}
               className="group flex items-center gap-3 py-0.5"
             >

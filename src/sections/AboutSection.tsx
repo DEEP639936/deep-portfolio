@@ -4,6 +4,7 @@ import { Icon, IconBadge } from '../components/icons/LuxuryIcons';
 import { PORTFOLIO_PROFILE, SOFT_SKILLS } from '../data/portfolio';
 import { TiltCard } from '../components/TiltCard';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { StatsBar } from '../components/StatsBar';
 
 const ABOUT_VISUAL = '/src/assets/images/neural_glass_core_1797845554418.jpg';
 
@@ -16,7 +17,9 @@ export const AboutSection: React.FC = () => {
       id="about"
       className="relative py-24 sm:py-32 px-5 sm:px-8 border-t border-[#9CAF88]/30"
     >
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+      <div className="max-w-7xl mx-auto">
+        <StatsBar />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
         <div className="lg:col-span-5 flex flex-col gap-6">
           <div>
             <p className="luxury-eyebrow mb-3">
@@ -110,6 +113,7 @@ export const AboutSection: React.FC = () => {
             </div>
           </div>
         </motion.div>
+        </div>
       </div>
     </section>
   );
