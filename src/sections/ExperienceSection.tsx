@@ -13,10 +13,13 @@ export const ExperienceSection: React.FC = () => {
     >
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <div className="lg:col-span-4">
-          <p className="text-xs font-mono-label tracking-widest text-[#4E6140] mb-3">
+          <p className="luxury-eyebrow mb-3">
             02. Experience
           </p>
-          <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-[#1A211C] text-balance leading-[1.04]">
+          <h2
+            className="font-display font-semibold tracking-[-0.02em] text-[#1A211C] text-balance leading-[1.02]"
+            style={{ fontSize: 'var(--text-section)' }}
+          >
             Applied AI trajectory.
           </h2>
           <p className="mt-4 text-sm text-[#525D54] leading-relaxed">

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import gsap from 'gsap';
 import { motion } from 'framer-motion';
-import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
+import { Icon } from './icons/LuxuryIcons';
 import {
   NEURAL_AWAKENING_CONFIG,
   computeAwakeningBeat,
@@ -22,6 +22,13 @@ interface TextTargets {
   colors: Float32Array<ArrayBuffer>;
   edgeWeight: Float32Array<ArrayBuffer>;
   halfWidth: number;
+  solidCanvas: HTMLCanvasElement;
+  planeWidth: number;
+  planeHeight: number;
+  planeCenterX: number;
+  planeCenterY: number;
+  glyphMinU: number;
+  glyphMaxU: number;
 }
 
 // Reusable module-scope math objects (zero GC in render loop)
@@ -126,20 +133,23 @@ const PARTICLE_VERT = /* glsl */ `
     float lockFlash = exp(-pow((aT - 0.88) * 8.0, 2.0)) * step(0.15, aT);
 
     vec3 col = mix(aNeuralColor, aTextColor, smoothstep(0.28, 0.92, aEase));
-    col = mix(col, vec3(1.0, 0.97, 0.88), clamp(sweepBand * 0.58 + lockFlash * 0.52, 0.0, 1.0));
-    col = mix(col, vec3(1.0, 0.96, 0.86), uExit * 0.45);
+    col = mix(col, vec3(0.988, 0.980, 0.961), clamp(sweepBand * 0.62 + lockFlash * 0.55, 0.0, 1.0));
+    col = mix(col, vec3(0.969, 0.961, 0.937), uExit * 0.45);
     vColor = col;
 
-    // Point size: crisp dense micro-dots when locked into letterforms, bokeh discs in space
-    float lockScale = mix(1.05, 0.84 + aEdge * 0.38, aEase);
-    float glintGrow = 1.0 + sweepBand * 0.6 + lockFlash * 0.42;
+    // Point size: crisp dense micro-dots while flying in, delicate rim sparkle once fused into solid letters
+    float lockScale = mix(1.05, 0.66 + aEdge * 0.34, aEase);
+    float glintGrow = 1.0 + sweepBand * 0.55 + lockFlash * 0.38;
     float sizePx = uBaseSize * sizeScale * lockScale * glintGrow * (1.0 + blur * 1.1) * uPixelRatio;
-    gl_PointSize = clamp(sizePx * (8.8 / max(1.0, dist)), 1.2, 24.0);
+    gl_PointSize = clamp(sizePx * (8.8 / max(1.0, dist)), 1.0, 22.0);
 
-    float neuralAlpha = 0.68 * smoothstep(0.0, 0.25, bT);
-    float textAlpha = mix(0.84, 1.0, aEdge);
+    float neuralAlpha = 0.72 * smoothstep(0.0, 0.25, bT);
+    // Soften interior dots cleanly once fused so the solid Cormorant Garamond wordmark reads crystal-clear
+    float lockedAlpha = mix(0.20, 0.58, aEdge);
+    float midAlpha = mix(0.78, 1.0, aEdge);
+    float textAlpha = mix(midAlpha, lockedAlpha, smoothstep(0.72, 1.0, aEase));
     float alpha = mix(neuralAlpha, textAlpha, aEase);
-    alpha *= (1.0 - blur * 0.32);
+    alpha *= (1.0 - blur * 0.30);
     alpha *= (1.0 - smoothstep(0.32, 1.0, uExit));
     vAlpha = clamp(alpha, 0.0, 1.0);
   }
@@ -165,10 +175,69 @@ const PARTICLE_FRAG = /* glsl */ `
   }
 `;
 
+const SOLID_NAME_VERT = /* glsl */ `
+  uniform float uAssemble;
+  uniform float uExit;
+  uniform vec2 uPointer;
+
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv;
+    vec3 pos = position;
+
+    // Match particle sculpture 3D parallax tilt exactly
+    float locked = uAssemble * (1.0 - uExit);
+    float tiltX = uPointer.y * 0.12 * locked;
+    float tiltY = uPointer.x * 0.18 * locked;
+    float cy = cos(tiltY); float sy = sin(tiltY);
+    float cx = cos(tiltX); float sx = sin(tiltX);
+    pos.xz = mat2(cy, -sy, sy, cy) * pos.xz;
+    pos.yz = mat2(cx, -sx, sx, cx) * pos.yz;
+
+    // Push slightly forward into the fly-through exit
+    pos.z += uExit * 5.2;
+
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+  }
+`;
+
+const SOLID_NAME_FRAG = /* glsl */ `
+  uniform sampler2D uMap;
+  uniform float uAssemble;
+  uniform float uShimmerX;
+  uniform float uShimmerActive;
+  uniform float uExit;
+  uniform float uGlyphMinU;
+  uniform float uGlyphMaxU;
+
+  varying vec2 vUv;
+
+  void main() {
+    vec4 tex = texture2D(uMap, vUv);
+    if (tex.a < 0.01) discard;
+
+    // Normalize X across actual glyph bounds so solid letters materialize right behind the laser
+    float normX = clamp((vUv.x - uGlyphMinU) / max(0.001, uGlyphMaxU - uGlyphMinU), 0.0, 1.0);
+    float revealEdge = clamp((uAssemble - 0.14) / 0.78, 0.0, 1.25);
+    float wipeGate = smoothstep(0.02, 0.18, uAssemble);
+    float wipe = (1.0 - smoothstep(revealEdge - 0.08, revealEdge + 0.04, normX)) * wipeGate;
+
+    // Subtle ivory-white traveling sheen across the completed Cormorant Garamond wordmark
+    float sweep = exp(-pow((normX - uShimmerX) * 6.0, 2.0)) * uShimmerActive;
+    vec3 col = mix(tex.rgb, vec3(0.992, 0.988, 0.976), sweep * 0.42);
+
+    float exitFade = 1.0 - smoothstep(0.18, 0.85, uExit);
+    float alpha = tex.a * wipe * exitFade;
+    if (alpha < 0.005) discard;
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
 /**
- * Rasterizes "DEEP BUTANI" onto a high-res offscreen canvas (stacked on mobile,
- * single monumental wide-tracked line on desktop) and extracts crisp 3D positions
- * with metallic gold/platinum/cyan contour grading for both particles & shards.
+ * Rasterizes "DEEP BUTANI" in the portfolio's luxury Cormorant Garamond serif font onto
+ * high-res offscreen canvases (one mask for 3D particle/shard coordinates + one crisp
+ * Sage & Off-White gradient canvas for the pixel-aligned solid wordmark reveal).
  */
 function sampleTextTargets(
   text: string,
@@ -181,56 +250,114 @@ function sampleTextTargets(
   const edgeWeight = new Float32Array(count);
 
   const canvas = document.createElement('canvas');
+  const solidCanvas = document.createElement('canvas');
   const cw = isMobile ? 960 : 1800;
-  const ch = isMobile ? 540 : 340;
+  const ch = isMobile ? 540 : 360;
   canvas.width = cw;
   canvas.height = ch;
+  solidCanvas.width = cw;
+  solidCanvas.height = ch;
+
+  const fallbackResult: TextTargets = {
+    positions,
+    colors,
+    edgeWeight,
+    halfWidth: worldWidth * 0.5,
+    solidCanvas,
+    planeWidth: worldWidth,
+    planeHeight: worldWidth * (ch / cw),
+    planeCenterX: 0,
+    planeCenterY: isMobile ? 0.42 : 0.34,
+    glyphMinU: 0,
+    glyphMaxU: 1,
+  };
+
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return { positions, colors, edgeWeight, halfWidth: worldWidth * 0.5 };
+  const solidCtx = solidCanvas.getContext('2d');
+  if (!ctx) return fallbackResult;
 
   ctx.clearRect(0, 0, cw, ch);
   ctx.fillStyle = '#FFFFFF';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  const drawSpacedLine = (str: string, y: number, fontSize: number, trackPx: number) => {
-    ctx.font = `700 ${fontSize}px "Cormorant Garamond", "Space Grotesk", Georgia, serif`;
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = Math.max(3, Math.round(fontSize * 0.022));
-    ctx.lineJoin = 'round';
+  const drawSpacedLine = (
+    targetCtx: CanvasRenderingContext2D,
+    str: string,
+    y: number,
+    fontSize: number,
+    trackPx: number,
+    withStroke: boolean
+  ) => {
+    targetCtx.font = `700 ${fontSize}px "Cormorant Garamond", Georgia, "Times New Roman", serif`;
+    targetCtx.textAlign = 'center';
+    targetCtx.textBaseline = 'middle';
+    const strokeW = Math.max(2.5, Math.round(fontSize * 0.015));
+    targetCtx.lineWidth = strokeW;
+    targetCtx.lineJoin = 'round';
+    targetCtx.miterLimit = 2;
     const chars = str.split('');
-    const widths = chars.map((c) => ctx.measureText(c).width);
+    const widths = chars.map((c) => targetCtx.measureText(c).width);
     const totalW =
       widths.reduce((s, w) => s + w, 0) + trackPx * Math.max(0, chars.length - 1);
     let cursor = cw * 0.5 - totalW * 0.5;
     chars.forEach((c, idx) => {
       const cx = cursor + widths[idx] * 0.5;
-      ctx.strokeText(c, cx, y);
-      ctx.fillText(c, cx, y);
+      if (withStroke) {
+        targetCtx.strokeText(c, cx, y);
+      }
+      targetCtx.fillText(c, cx, y);
       cursor += widths[idx] + trackPx;
     });
   };
 
-  if (isMobile) {
-    const words = text.split(' ');
-    if (words.length >= 2) {
-      drawSpacedLine(words[0], ch * 0.33, 198, 28);
-      drawSpacedLine(words.slice(1).join(' '), ch * 0.69, 198, 24);
+  const mobileFont = 196;
+  const desktopFont = 216;
+  const drawMask = (targetCtx: CanvasRenderingContext2D, withStroke: boolean) => {
+    if (isMobile) {
+      const words = text.split(' ');
+      if (words.length >= 2) {
+        drawSpacedLine(targetCtx, words[0], ch * 0.31, mobileFont, 24, withStroke);
+        drawSpacedLine(targetCtx, words.slice(1).join(' '), ch * 0.69, mobileFont, 20, withStroke);
+      } else {
+        drawSpacedLine(targetCtx, text, ch * 0.5, 168, 20, withStroke);
+      }
     } else {
-      drawSpacedLine(text, ch * 0.5, 178, 22);
+      drawSpacedLine(targetCtx, text, ch * 0.5, desktopFont, 30, withStroke);
     }
-  } else {
-    drawSpacedLine(text, ch * 0.5, 224, 30);
+  };
+
+  // Particle sampling mask (hairline stroke keeps serif terminals crisp for piece lock-in)
+  ctx.strokeStyle = '#FFFFFF';
+  drawMask(ctx, true);
+
+  // Pixel-aligned solid wordmark canvas in portfolio's exact Ivory + Sage palette
+  if (solidCtx) {
+    solidCtx.clearRect(0, 0, cw, ch);
+    const grad = solidCtx.createLinearGradient(0, ch * 0.15, cw, ch * 0.85);
+    grad.addColorStop(0.0, '#F7F5EF');
+    grad.addColorStop(0.32, '#FCFAF5');
+    grad.addColorStop(0.58, '#C8D6BA');
+    grad.addColorStop(0.82, '#9CAF88');
+    grad.addColorStop(1.0, '#E5EBE0');
+    solidCtx.fillStyle = grad;
+    solidCtx.strokeStyle = grad;
+    solidCtx.shadowColor = 'rgba(156, 175, 136, 0.42)';
+    solidCtx.shadowBlur = 20;
+    drawMask(solidCtx, true);
+    // Crisp second sharp pass without blur so serif edges are razor-clean
+    solidCtx.shadowBlur = 0;
+    drawMask(solidCtx, true);
   }
 
   let imgData: Uint8ClampedArray;
   try {
     imgData = ctx.getImageData(0, 0, cw, ch).data;
   } catch {
-    return { positions, colors, edgeWeight, halfWidth: worldWidth * 0.5 };
+    return fallbackResult;
   }
 
-  // Detect both interior pixels and crisp stroke-edge pixels so letters look razor-sculpted
+  // Detect both interior pixels and crisp stroke-edge pixels so particles trace letters cleanly
   const corePixels: Array<{ x: number; y: number; edge: number }> = [];
   const step = 2;
   let minX = cw,
@@ -256,17 +383,16 @@ function sampleTextTargets(
     }
   }
 
-  if (corePixels.length === 0) {
-    return { positions, colors, edgeWeight, halfWidth: worldWidth * 0.5 };
-  }
+  if (corePixels.length === 0) return fallbackResult;
 
   const spanX = Math.max(1, maxX - minX);
   const spanY = Math.max(1, maxY - minY);
   const worldHeight = worldWidth * (spanY / spanX);
   const centerX = (minX + maxX) * 0.5;
   const centerY = (minY + maxY) * 0.5;
+  const baseYOffset = isMobile ? 0.42 : 0.34;
 
-  // Triple-weight crisp contour edges so every serif and diagonal reads effortlessly
+  // Triple-weight crisp contour edges so glowing particles frame every character
   const weighted: Array<{ x: number; y: number; edge: number }> = [];
   for (let i = 0; i < corePixels.length; i++) {
     const p = corePixels[i];
@@ -277,10 +403,10 @@ function sampleTextTargets(
     }
   }
 
-  const cGold = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.champagneGold);
-  const cGoldSoft = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.goldSoft);
-  const cPlatinum = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.platinum);
-  const cCyan = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.electricCyan);
+  const cSage = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.sage);
+  const cSageSoft = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.sageSoft);
+  const cSageMid = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.sageMid);
+  const cIvory = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.ivory);
 
   const golden = 0.61803398875;
   const total = weighted.length;
@@ -290,33 +416,50 @@ function sampleTextTargets(
 
     const jitterX = (((i * 2654435761) % 1000) / 1000 - 0.5) * 0.012;
     const jitterY = (((i * 1597334677) % 1000) / 1000 - 0.5) * 0.012;
-    // Crisp low-profile bevel depth so letterforms stay sharp when tilted
-    const zRelief = (((i * 7919) % 100) / 100 - 0.5) * (p.edge > 0.9 ? 0.05 : 0.13);
+    const zRelief = (((i * 7919) % 100) / 100 - 0.5) * (p.edge > 0.9 ? 0.05 : 0.12) + 0.04;
 
     const px = ((p.x - centerX) / spanX) * worldWidth + jitterX;
-    const py = -((p.y - centerY) / spanY) * worldHeight + jitterY + (isMobile ? 0.42 : 0.34);
+    const py = -((p.y - centerY) / spanY) * worldHeight + jitterY + baseYOffset;
 
     positions[i * 3] = px;
     positions[i * 3 + 1] = py;
     positions[i * 3 + 2] = zRelief;
     edgeWeight[i] = p.edge;
 
-    // Metallic champagne-gold/platinum body with razor-crisp white-gold / subtle cyan rim glint
+    // Portfolio-matched Ivory & Sage gradient with luminous mist-sage contour glints
     const nx = (p.x - minX) / spanX;
     const ny = 1 - (p.y - minY) / spanY;
-    if (p.edge > 0.9 && h > 0.72) {
-      _tmpCol.copy(cPlatinum).lerp(cCyan, 0.28);
-    } else if (ny > 0.62) {
-      _tmpCol.copy(cGoldSoft).lerp(cPlatinum, (ny - 0.62) * 1.8);
+    if (p.edge > 0.9 && h > 0.55) {
+      _tmpCol.copy(cIvory).lerp(cSageSoft, 0.35);
+    } else if (ny > 0.55) {
+      _tmpCol.copy(cSageSoft).lerp(cIvory, (ny - 0.55) * 1.9);
     } else {
-      _tmpCol.copy(cGold).lerp(cGoldSoft, nx * 0.55 + h * 0.2);
+      _tmpCol.copy(cSage).lerp(cSageMid, (1 - nx) * 0.35 + h * 0.25);
     }
     colors[i * 3] = _tmpCol.r;
     colors[i * 3 + 1] = _tmpCol.g;
     colors[i * 3 + 2] = _tmpCol.b;
   }
 
-  return { positions, colors, edgeWeight, halfWidth: worldWidth * 0.5 };
+  // Exact world-space dimensions matching the sampled particles 1:1
+  const planeWidth = (cw / spanX) * worldWidth;
+  const planeHeight = (ch / spanY) * worldHeight;
+  const planeCenterX = ((cw * 0.5 - centerX) / spanX) * worldWidth;
+  const planeCenterY = -((ch * 0.5 - centerY) / spanY) * worldHeight + baseYOffset;
+
+  return {
+    positions,
+    colors,
+    edgeWeight,
+    halfWidth: worldWidth * 0.5,
+    solidCanvas,
+    planeWidth,
+    planeHeight,
+    planeCenterX,
+    planeCenterY,
+    glyphMinU: minX / cw,
+    glyphMaxU: maxX / cw,
+  };
 }
 
 function detectSoftwareWebGL(): boolean {
@@ -516,8 +659,12 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
       if (active) setFontsReady(true);
     }, 1800);
 
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready
+    if (document.fonts && typeof document.fonts.load === 'function') {
+      Promise.allSettled([
+        document.fonts.load('700 180px "Cormorant Garamond"'),
+        document.fonts.load('500 16px "JetBrains Mono"'),
+        document.fonts.ready,
+      ])
         .then(() => {
           window.clearTimeout(timer);
           if (active) setFontsReady(true);
@@ -620,7 +767,7 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.obsidian);
-    scene.fog = new THREE.FogExp2(0x040508, 0.044);
+    scene.fog = new THREE.FogExp2(0x111612, 0.042);
 
     const camera = new THREE.PerspectiveCamera(
       40,
@@ -650,7 +797,7 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.12;
     renderer.setPixelRatio(
       isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
     );
@@ -661,22 +808,22 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
     renderer.domElement.setAttribute('role', 'presentation');
     container.appendChild(renderer.domElement);
 
-    // Studio environment reflection so 3D metallic micro-shards glint like real faceted gold & chrome
+    // Studio environment reflection so 3D metallic sage & ivory shards glint smoothly
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
     scene.environment = envTarget.texture;
     pmremGenerator.dispose();
 
-    // Warm champagne key light + cool electric cyan/violet rim fill
-    const keyLight = new THREE.DirectionalLight(0xfff0cc, 3.2);
+    // Soft ivory key light + botanical sage rim fill
+    const keyLight = new THREE.DirectionalLight(0xfcfaf5, 3.0);
     keyLight.position.set(4.5, 5.0, 6.5);
     scene.add(keyLight);
 
-    const rimCyan = new THREE.DirectionalLight(0x38bdf8, 2.1);
-    rimCyan.position.set(-5.0, 1.5, 3.0);
-    scene.add(rimCyan);
+    const rimSage = new THREE.DirectionalLight(0x9caf88, 2.2);
+    rimSage.position.set(-5.0, 1.5, 3.0);
+    scene.add(rimSage);
 
-    const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x1e1330, 0.9);
+    const hemiLight = new THREE.HemisphereLight(0xe5ebe0, 0x1a211c, 0.95);
     scene.add(hemiLight);
 
     // Compute exact world width for monumental typography fitting viewport cleanly
@@ -691,15 +838,42 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
       textWorldW
     );
 
-    // Build neural cloud origins + seeds
+    // Pixel-aligned solid Cormorant Garamond wordmark that materializes cleanly behind the pieces
+    const solidTex = new THREE.CanvasTexture(textData.solidCanvas);
+    solidTex.colorSpace = THREE.SRGBColorSpace;
+    solidTex.minFilter = THREE.LinearFilter;
+    solidTex.magFilter = THREE.LinearFilter;
+    const solidGeo = new THREE.PlaneGeometry(textData.planeWidth, textData.planeHeight);
+    solidGeo.translate(textData.planeCenterX, textData.planeCenterY, 0);
+    const solidUniforms = {
+      uMap: { value: solidTex },
+      uAssemble: { value: 0 },
+      uShimmerX: { value: -0.2 },
+      uShimmerActive: { value: 0 },
+      uExit: { value: 0 },
+      uPointer: { value: new THREE.Vector2(0, 0) },
+      uGlyphMinU: { value: textData.glyphMinU },
+      uGlyphMaxU: { value: textData.glyphMaxU },
+    };
+    const solidMat = new THREE.ShaderMaterial({
+      uniforms: solidUniforms,
+      vertexShader: SOLID_NAME_VERT,
+      fragmentShader: SOLID_NAME_FRAG,
+      transparent: true,
+      depthWrite: false,
+    });
+    const solidNameMesh = new THREE.Mesh(solidGeo, solidMat);
+    scene.add(solidNameMesh);
+
+    // Build neural cloud origins + seeds in portfolio Sage & Ivory palette
     const originPositions = new Float32Array(particleCount * 3);
     const neuralColors = new Float32Array(particleCount * 3);
     const seeds = new Float32Array(particleCount * 4);
 
-    const cCyan = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.electricCyan);
-    const cViolet = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.aiViolet);
-    const cGold = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.champagneGold);
-    const cPlatinum = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.platinum);
+    const cSage = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.sage);
+    const cSageSoft = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.sageSoft);
+    const cSageMid = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.sageMid);
+    const cIvory = new THREE.Color(NEURAL_AWAKENING_CONFIG.colors.ivory);
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 
     for (let i = 0; i < particleCount; i++) {
@@ -714,10 +888,10 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
       originPositions[i * 3 + 2] = Math.sin(theta) * rAtY * shell * 0.9 - 1.2;
 
       const mixPick = ((i * 19) % 100) / 100;
-      if (mixPick < 0.42) _tmpCol.copy(cCyan).lerp(cViolet, mixPick / 0.42);
-      else if (mixPick < 0.78) _tmpCol.copy(cViolet).lerp(cCyan, (mixPick - 0.42) / 0.36);
-      else if (mixPick < 0.93) _tmpCol.copy(cGold).lerp(cPlatinum, (mixPick - 0.78) / 0.15);
-      else _tmpCol.copy(cPlatinum);
+      if (mixPick < 0.42) _tmpCol.copy(cSage).lerp(cSageMid, mixPick / 0.42);
+      else if (mixPick < 0.78) _tmpCol.copy(cSageSoft).lerp(cSage, (mixPick - 0.42) / 0.36);
+      else if (mixPick < 0.94) _tmpCol.copy(cIvory).lerp(cSageSoft, (mixPick - 0.78) / 0.16);
+      else _tmpCol.copy(cIvory);
       neuralColors[i * 3] = _tmpCol.r;
       neuralColors[i * 3 + 1] = _tmpCol.g;
       neuralColors[i * 3 + 2] = _tmpCol.b;
@@ -767,11 +941,11 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
     const shardGeo = new THREE.OctahedronGeometry(isMobile ? 0.022 : 0.025, 0);
     const shardMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      metalness: 0.95,
-      roughness: 0.16,
-      envMapIntensity: 1.45,
-      emissive: 0x20190c,
-      emissiveIntensity: 0.32,
+      metalness: 0.88,
+      roughness: 0.2,
+      envMapIntensity: 1.35,
+      emissive: 0x162016,
+      emissiveIntensity: 0.28,
     });
     const shardMesh = new THREE.InstancedMesh(shardGeo, shardMat, shardCount);
     shardMesh.frustumCulled = false;
@@ -792,7 +966,7 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
 
       shardTargets[i3] = textData.positions[p3];
       shardTargets[i3 + 1] = textData.positions[p3 + 1];
-      shardTargets[i3 + 2] = textData.positions[p3 + 2] + (i % 3 === 0 ? 0.06 : -0.04);
+      shardTargets[i3 + 2] = textData.positions[p3 + 2] + (i % 3 === 0 ? 0.05 : 0.02);
 
       shardSeeds[i * 4] = ((i * 97) % 1000) / 1000;
       shardSeeds[i * 4 + 1] = ((i * 211) % 1000) / 1000;
@@ -800,12 +974,12 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
       shardSeeds[i * 4 + 3] = i % 2 === 0 ? 1 : -1;
       shardBaseScale[i] = 0.65 + (((i * 151) % 100) / 100) * 0.9;
 
-      // Tint shards champagne gold, platinum, electric cyan & subtle violet
+      // Tint shards in portfolio Sage, Soft Mist-Sage, Deep Sage & Ivory Cream
       const tint = i % 10;
-      if (tint < 5) _tmpCol.copy(cGold);
-      else if (tint < 8) _tmpCol.copy(cPlatinum);
-      else if (tint === 8) _tmpCol.copy(cCyan);
-      else _tmpCol.copy(cViolet);
+      if (tint < 4) _tmpCol.copy(cSage);
+      else if (tint < 7) _tmpCol.copy(cIvory);
+      else if (tint < 9) _tmpCol.copy(cSageSoft);
+      else _tmpCol.copy(cSageMid);
       shardMesh.setColorAt(i, _tmpCol);
     }
     if (shardMesh.instanceColor) shardMesh.instanceColor.needsUpdate = true;
@@ -843,7 +1017,7 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
     const synapseGeo = new THREE.BufferGeometry();
     synapseGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineCoords, 3));
     const synapseMat = new THREE.LineBasicMaterial({
-      color: 0x38bdf8,
+      color: 0x9caf88,
       transparent: true,
       opacity: 0,
       blending: THREE.AdditiveBlending,
@@ -872,7 +1046,7 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
     const speedGeo = new THREE.BufferGeometry();
     speedGeo.setAttribute('position', new THREE.BufferAttribute(speedCoords, 3));
     const speedMat = new THREE.LineBasicMaterial({
-      color: 0xf3dfb2,
+      color: 0xe5ebe0,
       transparent: true,
       opacity: 0,
       blending: THREE.AdditiveBlending,
@@ -953,14 +1127,15 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
       const sec = timelineDriver.t;
       const state = computeAwakeningBeat(sec);
 
+      const shimmerActive =
+        state.shimmerProgress > 0 && state.shimmerProgress < 1
+          ? Math.sin(state.shimmerProgress * Math.PI)
+          : 0;
       particleUniforms.uTime.value = sec;
       particleUniforms.uBirth.value = state.birthProgress;
       particleUniforms.uAssemble.value = state.assembleProgress;
       particleUniforms.uShimmerX.value = -0.15 + state.shimmerProgress * 1.3;
-      particleUniforms.uShimmerActive.value =
-        state.shimmerProgress > 0 && state.shimmerProgress < 1
-          ? Math.sin(state.shimmerProgress * Math.PI)
-          : 0;
+      particleUniforms.uShimmerActive.value = shimmerActive;
       particleUniforms.uExit.value = state.exitProgress;
       particleUniforms.uPointer.value.set(pointerSmooth.x, pointerSmooth.y);
       particleUniforms.uDofStrength.value = THREE.MathUtils.lerp(
@@ -969,7 +1144,14 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
         state.assembleProgress
       );
 
-      // Update 3D metallic micro-shards so they physically fly & snap into DEEP BUTANI
+      // Sync solid wordmark reveal tightly behind the laser write-head
+      solidUniforms.uAssemble.value = state.assembleProgress;
+      solidUniforms.uShimmerX.value = -0.15 + state.shimmerProgress * 1.3;
+      solidUniforms.uShimmerActive.value = shimmerActive;
+      solidUniforms.uExit.value = state.exitProgress;
+      solidUniforms.uPointer.value.set(pointerSmooth.x, pointerSmooth.y);
+
+      // Update 3D metallic micro-shards so they physically fly & fuse into DEEP BUTANI
       const halfW = Math.max(0.5, textData.halfWidth);
       const tiltX = pointerSmooth.y * 0.12 * state.assembleProgress * (1 - state.exitProgress);
       const tiltY = pointerSmooth.x * 0.18 * state.assembleProgress * (1 - state.exitProgress);
@@ -1023,11 +1205,12 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
           pz += state.exitProgress * (10.0 + s0 * 11.5);
         }
 
+        // Gently shrink fused shards into delicate edge glints so solid letters stay crystal-clear
         const scaleMult = Math.max(
           0.0001,
           bEase *
             shardBaseScale[i] *
-            (1 - aEase * 0.34) *
+            (1 - aEase * 0.62) *
             (1 - Math.max(0, (state.exitProgress - 0.45) / 0.55))
         );
         _dummy.position.set(px, py, pz);
@@ -1098,6 +1281,9 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
 
       particleGeo.dispose();
       particleMat.dispose();
+      solidGeo.dispose();
+      solidMat.dispose();
+      solidTex.dispose();
       shardGeo.dispose();
       shardMat.dispose();
       synapseGeo.dispose();
@@ -1121,15 +1307,15 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
         transition={{ duration: 0.5 }}
         role="region"
         aria-label="Introducing Deep Butani"
-        className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#040508] text-[#F8F7F4] px-6 text-center"
+        className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#111612] text-[#F7F5EF] px-6 text-center"
       >
-        <h1 className="font-luxury text-4xl sm:text-6xl font-semibold tracking-[0.22em] awakening-metallic-name">
+        <h1 className="font-luxury text-4xl sm:text-6xl font-bold tracking-[0.14em] awakening-metallic-name">
           {NEURAL_AWAKENING_CONFIG.text.displayName}
         </h1>
-        <p className="mt-4 font-mono-label text-xs sm:text-sm tracking-[0.34em] uppercase text-[#E3C382]">
+        <p className="mt-4 font-mono-label text-xs sm:text-sm tracking-[0.34em] uppercase text-[#9CAF88]">
           {NEURAL_AWAKENING_CONFIG.text.title}
         </p>
-        <p className="mt-3 text-sm text-[#B7BDC8] font-light tracking-wide">
+        <p className="mt-3 text-sm text-[#D5E0C9] font-light tracking-wide">
           {NEURAL_AWAKENING_CONFIG.text.tagline}
         </p>
       </motion.div>
@@ -1158,8 +1344,8 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
       : beatState.beat === 'fly-through'
         ? 0
         : beatState.beat === 'hold-reveal'
-          ? 0.42
-          : 0.78;
+          ? 0.5
+          : 0.82;
 
   const overlayOpacity = skipFading
     ? 0
@@ -1176,7 +1362,7 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
       aria-label="The Neural Awakening intro sequence"
       data-intro-beat={beatState.beat}
       data-intro-time={beatState.timeSec.toFixed(2)}
-      className="fixed inset-0 z-[100] overflow-hidden bg-[#040508] text-[#F8F7F4]"
+      className="fixed inset-0 z-[100] overflow-hidden bg-[#111612] text-[#F7F5EF]"
       style={{
         opacity: overlayOpacity,
         transition: skipFading
@@ -1184,7 +1370,7 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
           : undefined,
       }}
     >
-      {/* Dedicated WebGL Mount Container (particles + 3D metallic micro-shards) */}
+      {/* Dedicated WebGL Mount Container (particles + 3D shards + solid Cormorant Garamond wordmark) */}
       <div
         ref={mountRef}
         className="absolute inset-0 pointer-events-none"
@@ -1198,12 +1384,12 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(ellipse 62% 52% at 50% 48%, rgba(56, 189, 248, 0.16) 0%, rgba(139, 92, 246, 0.12) 40%, rgba(4, 5, 8, 1) 82%)',
+              'radial-gradient(ellipse 62% 52% at 50% 48%, rgba(156, 175, 136, 0.2) 0%, rgba(111, 133, 92, 0.12) 42%, rgba(17, 22, 18, 1) 82%)',
           }}
         />
       )}
 
-      {/* Subtle Obsidian Film Grain & Luxury Vignette */}
+      {/* Subtle Botanical Grain & Soft Vignette */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none awakening-grain"
@@ -1213,29 +1399,29 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse 74% 68% at 50% 48%, transparent 38%, rgba(2, 3, 5, 0.9) 100%)',
+            'radial-gradient(ellipse 76% 70% at 50% 48%, transparent 38%, rgba(11, 15, 12, 0.88) 100%)',
         }}
       />
 
-      {/* Soft Feathered Volumetric Halo behind the assembled 3D Name */}
+      {/* Soft Feathered Sage Volumetric Halo behind the assembled 3D Name */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden"
         style={{
           opacity:
-            beatState.assembleProgress * (1 - beatState.exitProgress) * 0.72,
+            beatState.assembleProgress * (1 - beatState.exitProgress) * 0.78,
         }}
       >
         <div
           className="w-[min(92vw,1080px)] h-[420px] rounded-full"
           style={{
             background:
-              'radial-gradient(ellipse 60% 48% at 50% 46%, rgba(227,195,130,0.16) 0%, rgba(56,189,248,0.08) 44%, transparent 74%)',
+              'radial-gradient(ellipse 60% 48% at 50% 46%, rgba(156,175,136,0.18) 0%, rgba(229,235,224,0.08) 44%, transparent 74%)',
           }}
         />
       </div>
 
-      {/* Beat 1: Central Singularity Star & Horizontal Light Horizon Line */}
+      {/* Beat 1: Central Singularity Star & Horizontal Sage/Ivory Horizon Line */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none flex items-center justify-center"
@@ -1248,46 +1434,54 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
           style={{
             transform: `scaleX(${fontsReady ? beatState.horizonProgress : 0.1})`,
             background:
-              'linear-gradient(90deg, transparent 0%, rgba(56,189,248,0.65) 18%, rgba(248,247,244,0.95) 50%, rgba(227,195,130,0.75) 82%, transparent 100%)',
-            boxShadow: '0 0 18px rgba(227, 195, 130, 0.55)',
+              'linear-gradient(90deg, transparent 0%, rgba(111,133,92,0.7) 18%, rgba(247,245,239,0.95) 50%, rgba(156,175,136,0.8) 82%, transparent 100%)',
+            boxShadow: '0 0 18px rgba(156, 175, 136, 0.5)',
           }}
         />
         <div
-          className="absolute w-2.5 h-2.5 rounded-full bg-[#FFFDF8]"
+          className="absolute w-2.5 h-2.5 rounded-full bg-[#FCFAF5]"
           style={{
             opacity: fontsReady ? Math.max(0, 1 - beatState.birthProgress * 0.92) : 0.85,
             transform: `scale(${
               fontsReady ? 1 + beatState.horizonProgress * 0.6 : 1
             })`,
             boxShadow:
-              '0 0 18px 4px rgba(248, 247, 244, 0.85), 0 0 46px 12px rgba(227, 195, 130, 0.45)',
+              '0 0 18px 4px rgba(247, 245, 239, 0.82), 0 0 46px 12px rgba(156, 175, 136, 0.45)',
           }}
         />
       </div>
 
-      {/* Beat 3: Sweeping Vertical Laser Write-Head constructing DEEP BUTANI left-to-right */}
+      {/* Beat 3: Sweeping Vertical Laser Write-Head forging DEEP BUTANI left-to-right */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none flex items-center justify-center"
-        style={{ opacity: beatState.writeHeadOpacity * 0.82 }}
+        style={{ opacity: beatState.writeHeadOpacity * 0.92 }}
       >
         <div
-          className="h-[min(36vh,260px)] w-[2px]"
+          className="relative h-[min(38vh,280px)] w-[2px] flex items-center justify-center"
           style={{
             transform: `translate3d(${beatState.writeHeadX * (isDesktopLayout ? 460 : 165)}px, -24px, 0)`,
             background:
-              'linear-gradient(180deg, transparent 0%, rgba(56,189,248,0.85) 20%, #FFFFFF 50%, rgba(227,195,130,0.88) 80%, transparent 100%)',
+              'linear-gradient(180deg, transparent 0%, rgba(111,133,92,0.88) 18%, #FCFAF5 50%, rgba(156,175,136,0.92) 82%, transparent 100%)',
             boxShadow:
-              '0 0 22px 4px rgba(56, 189, 248, 0.52), 0 0 42px 10px rgba(227, 195, 130, 0.28)',
+              '0 0 18px 3px rgba(252, 250, 245, 0.45), 0 0 38px 10px rgba(156, 175, 136, 0.55)',
           }}
-        />
+        >
+          <span
+            className="absolute w-14 h-[76%] rounded-full pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(252,250,245,0.22) 0%, rgba(156,175,136,0.16) 45%, transparent 78%)',
+            }}
+          />
+        </div>
       </div>
 
       {/* Semantic H1 for screen readers & WebGL-disabled CSS fallback */}
       <h1
         className={
           showFallbackName
-            ? `pointer-events-none fixed inset-0 flex items-center justify-center px-6 text-center font-luxury font-semibold tracking-[0.2em] text-4xl sm:text-6xl md:text-7xl awakening-metallic-name ${
+            ? `pointer-events-none fixed inset-0 flex items-center justify-center px-6 text-center font-luxury font-bold tracking-[0.14em] text-4xl sm:text-6xl md:text-7xl awakening-metallic-name ${
                 beatState.glitchIntensity > 0.25 ? 'awakening-glitch-end' : ''
               }`
             : 'sr-only'
@@ -1304,7 +1498,7 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
         {NEURAL_AWAKENING_CONFIG.text.displayName}
       </h1>
 
-      {/* Subtle hairline lock-in subtitle & tagline positioned cleanly beneath the 3D particle name */}
+      {/* Portfolio-matched divider, subtitle & tagline positioned cleanly beneath DEEP BUTANI */}
       <div
         className="pointer-events-none relative z-10 h-full w-full flex flex-col items-center justify-center px-6 text-center"
         style={{
@@ -1314,21 +1508,21 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
           opacity: Math.max(0, 1 - beatState.exitProgress * 1.45),
         }}
       >
-        {/* Expanding champagne-gold & cyan rule beneath the particle sculpture */}
+        {/* Expanding Sage & Off-White rule beneath the assembled name */}
         <div
           aria-hidden="true"
           className="h-px w-48 sm:w-72 origin-center"
           style={{
             transform: `scaleX(${beatState.titleProgress})`,
             background:
-              'linear-gradient(90deg, transparent 0%, #38BDF8 18%, #E3C382 50%, #38BDF8 82%, transparent 100%)',
-            boxShadow: '0 0 14px rgba(227, 195, 130, 0.35)',
+              'linear-gradient(90deg, transparent 0%, #6F855C 18%, #F7F5EF 50%, #9CAF88 82%, transparent 100%)',
+            boxShadow: '0 0 14px rgba(156, 175, 136, 0.38)',
           }}
         />
 
         {/* Blur-to-sharp AI / ML DEVELOPER subtitle */}
         <p
-          className={`mt-4 font-mono-label text-xs sm:text-sm tracking-[0.38em] uppercase text-[#E3C382] ${
+          className={`mt-4 font-mono-label text-xs sm:text-sm tracking-[0.38em] uppercase text-[#9CAF88] ${
             beatState.glitchIntensity > 0.3 ? 'awakening-glitch-end' : ''
           }`}
           style={{
@@ -1342,7 +1536,7 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
 
         {/* Editable tagline */}
         <p
-          className="mt-2.5 text-sm sm:text-base font-light tracking-wide text-[#CBD1DC]"
+          className="mt-2.5 text-sm sm:text-base font-light tracking-wide text-[#E5EBE0]"
           style={{
             opacity: beatState.taglineProgress,
             transform: `translate3d(0, ${(1 - beatState.taglineProgress) * 8}px, 0)`,
@@ -1361,35 +1555,35 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
           transition: 'opacity 320ms ease',
         }}
       >
-        <p className="font-mono-label text-[11px] sm:text-xs tracking-[0.14em] text-[#CBD1DC] min-h-[1.25rem]">
+        <p className="font-mono-label text-[11px] sm:text-xs tracking-[0.14em] text-[#D5E0C9] min-h-[1.25rem]">
           {terminalLabel}
-          <span className="inline-block w-1.5 h-3 bg-[#E3C382] ml-1 align-middle" />
+          <span className="inline-block w-1.5 h-3 bg-[#9CAF88] ml-1 align-middle" />
         </p>
         <div className="w-56 sm:w-72 flex items-center gap-3">
-          <div className="h-px flex-1 bg-[#F8F7F4]/15 overflow-hidden">
+          <div className="h-px flex-1 bg-[#F7F5EF]/18 overflow-hidden">
             <div
               className="h-full origin-left"
               style={{
                 transform: `scaleX(${beatState.progressPct / 100})`,
                 background:
-                  'linear-gradient(90deg, #38BDF8 0%, #8B5CF6 48%, #E3C382 100%)',
+                  'linear-gradient(90deg, #6F855C 0%, #9CAF88 52%, #F7F5EF 100%)',
               }}
             />
           </div>
-          <span className="font-mono-label text-[11px] text-[#E3C382] tabular-nums w-9 text-right">
+          <span className="font-mono-label text-[11px] text-[#9CAF88] tabular-nums w-9 text-right">
             {beatState.progressPct}%
           </span>
         </div>
       </div>
 
-      {/* Beat 5: Seamless Off-White / Champagne Bloom Flash handing off cleanly to the Hero */}
+      {/* Beat 5: Seamless Off-White Cream Bloom Flash handing off cleanly to the Hero */}
       <div
         aria-hidden="true"
         className="absolute inset-0 z-30 pointer-events-none"
         style={{
           opacity: beatState.bloomFlash * 0.96,
           background:
-            'radial-gradient(ellipse 115% 110% at 50% 48%, #FFFFFF 0%, #F7F5EF 54%, rgba(247, 245, 239, 0.92) 82%, rgba(247, 245, 239, 0.72) 100%)',
+            'radial-gradient(ellipse 115% 110% at 50% 48%, #FCFAF5 0%, #F7F5EF 54%, rgba(247, 245, 239, 0.92) 82%, rgba(247, 245, 239, 0.72) 100%)',
         }}
       />
 
@@ -1399,7 +1593,7 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
         onClick={toggleSound}
         aria-label={soundOn ? 'Mute intro ambience' : 'Enable intro ambience'}
         aria-pressed={soundOn}
-        className="fixed bottom-7 left-6 sm:left-9 z-40 inline-flex items-center gap-2 px-3 py-2 rounded-full border border-[#F8F7F4]/20 bg-[#0A0D14]/85 text-[11px] font-mono-label tracking-wider text-[#D0D5DE] hover:text-[#FFFFFF] hover:border-[#E3C382]/60 focus-visible:outline-2 focus-visible:outline-[#E3C382] focus-visible:outline-offset-2 transition-colors cursor-pointer"
+        className="fixed bottom-7 left-6 sm:left-9 z-40 inline-flex items-center gap-2 px-3 py-2 rounded-full border border-[#9CAF88]/30 bg-[#151C16]/88 text-[11px] font-mono-label tracking-wider text-[#D5E0C9] hover:text-[#FCFAF5] hover:border-[#9CAF88]/70 focus-visible:outline-2 focus-visible:outline-[#9CAF88] focus-visible:outline-offset-2 transition-colors cursor-pointer"
         style={{
           opacity: showSkip ? 1 : 0,
           pointerEvents: showSkip ? 'auto' : 'none',
@@ -1407,9 +1601,9 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
         }}
       >
         {soundOn ? (
-          <Volume2 className="w-3.5 h-3.5 text-[#E3C382]" aria-hidden="true" />
+          <Icon name="volume-on" size={14} tone="dark" />
         ) : (
-          <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
+          <Icon name="volume-off" size={14} tone="light" />
         )}
         <span className="hidden sm:inline">{soundOn ? 'Sound On' : 'Sound Off'}</span>
       </button>
@@ -1419,7 +1613,7 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
         type="button"
         onClick={triggerSkip}
         aria-label="Skip intro sequence"
-        className="fixed bottom-7 right-6 sm:right-9 z-40 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#E3C382]/45 bg-[#0A0D14]/88 text-[11px] font-mono-label tracking-[0.14em] uppercase text-[#F8F7F4] hover:border-[#E3C382] hover:text-[#E3C382] focus-visible:outline-2 focus-visible:outline-[#E3C382] focus-visible:outline-offset-2 transition-colors cursor-pointer"
+        className="fixed bottom-7 right-6 sm:right-9 z-40 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#9CAF88]/50 bg-[#151C16]/90 text-[11px] font-mono-label tracking-[0.14em] uppercase text-[#F7F5EF] hover:border-[#9CAF88] hover:text-[#D5E0C9] focus-visible:outline-2 focus-visible:outline-[#9CAF88] focus-visible:outline-offset-2 transition-colors cursor-pointer"
         style={{
           opacity: showSkip ? 1 : 0,
           pointerEvents: showSkip ? 'auto' : 'none',
@@ -1427,7 +1621,7 @@ export const GrandEntryIntro: React.FC<GrandEntryIntroProps> = ({
         }}
       >
         <span>{NEURAL_AWAKENING_CONFIG.text.skipLabel}</span>
-        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+        <Icon name="arrow-right" size={14} tone="light" />
       </button>
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, MessageSquare, ShieldCheck } from 'lucide-react';
+import { Icon } from './icons/LuxuryIcons';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 const ARCHITECTURE_STRIP = [
@@ -76,7 +76,7 @@ export const AttendXPreview: React.FC<AttendXPreviewProps> = ({
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center bg-[#1B241E] text-[#9CAF88]">
-              <ShieldCheck className="w-8 h-8 mb-2" aria-hidden="true" />
+              <Icon name="shield" size={30} tone="dark" glow className="mb-2" />
               <span className="text-xs font-mono-label text-[#E5EBE0]">
                 AttendX AI Biometric Terminal
               </span>
@@ -240,7 +240,7 @@ export const AttendXPreview: React.FC<AttendXPreviewProps> = ({
           {/* Mini RAG Assistant Chat Bubble */}
           <div className="sm:col-span-7 p-4 flex flex-col justify-between gap-3 bg-[#1B241E]">
             <div className="flex items-center gap-2 text-xs text-[#9CAF88] font-mono-label">
-              <MessageSquare className="w-3.5 h-3.5 text-[#9CAF88]" aria-hidden="true" />
+              <Icon name="message" size={14} tone="dark" />
               <span>AI Attendance Assistant</span>
             </div>
 
@@ -282,10 +282,7 @@ export const AttendXPreview: React.FC<AttendXPreviewProps> = ({
                 {step}
               </span>
               {idx < ARCHITECTURE_STRIP.length - 1 && (
-                <ArrowRight
-                  className="w-3 h-3 text-[#6F855C] shrink-0"
-                  aria-hidden="true"
-                />
+                <Icon name="arrow-right" size={12} tone="sage" />
               )}
             </React.Fragment>
           );

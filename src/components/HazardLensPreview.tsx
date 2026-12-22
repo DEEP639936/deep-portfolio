@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, ScanSearch } from 'lucide-react';
+import { Icon } from './icons/LuxuryIcons';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 interface HazardDemoItem {
@@ -110,7 +110,7 @@ export const HazardLensPreview: React.FC<HazardLensPreviewProps> = ({
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center bg-[#1B241E] text-[#9CAF88]">
-              <ScanSearch className="w-8 h-8 mb-2" aria-hidden="true" />
+              <Icon name="scan" size={30} tone="dark" glow className="mb-2" />
               <span className="text-xs font-mono-label text-[#E5EBE0]">
                 HazardLensAI Road Vision Feed
               </span>
@@ -245,10 +245,7 @@ export const HazardLensPreview: React.FC<HazardLensPreviewProps> = ({
                 {step}
               </span>
               {idx < PIPELINE_STEPS.length - 1 && (
-                <ArrowRight
-                  className="w-3 h-3 text-[#6F855C] shrink-0"
-                  aria-hidden="true"
-                />
+                <Icon name="arrow-right" size={12} tone="sage" />
               )}
             </React.Fragment>
           );

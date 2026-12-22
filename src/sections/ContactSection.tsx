@@ -1,16 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Check,
-  CheckCircle2,
-  Copy,
-  Github,
-  Linkedin,
-  Loader2,
-  Mail,
-  MapPin,
-  Phone,
-  Send,
-} from 'lucide-react';
+import { Icon, IconBadge, SocialIconButton } from '../components/icons/LuxuryIcons';
 import { PORTFOLIO_PROFILE } from '../data/portfolio';
 import {
   buildMailtoHref,
@@ -151,10 +140,13 @@ export const ContactSection: React.FC = () => {
         {/* Left Direct Contact */}
         <div className="lg:col-span-6 flex flex-col gap-8">
           <div>
-            <p className="text-xs font-mono-label tracking-widest text-[#4E6140] mb-3">
+            <p className="luxury-eyebrow mb-3">
               07. Contact
             </p>
-            <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-[#1A211C] text-balance leading-[1.04]">
+            <h2
+              className="font-display font-semibold tracking-[-0.02em] text-[#1A211C] text-balance leading-[1.02]"
+              style={{ fontSize: 'var(--text-section)' }}
+            >
               Let’s build intelligent software.
             </h2>
             <p className="mt-4 text-sm sm:text-base text-[#525D54] leading-relaxed max-w-lg">
@@ -176,40 +168,65 @@ export const ContactSection: React.FC = () => {
               </span>
             </a>
 
-            <div>
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-[#9CAF88]/50 bg-[#FCFAF5] text-xs font-mono-label text-[#2E3830] hover:text-[#4E6140] hover:border-[#4E6140] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#9CAF88]/50 bg-[#FCFAF5] text-xs font-mono-label text-[#2E3830] hover:text-[#4E6140] hover:border-[#4E6140] transition-colors cursor-pointer"
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#4E6140]" aria-hidden="true" />
+                    <Icon name="check" size={14} tone="sage" />
                     <span className="text-[#4E6140] font-medium">Email copied</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Icon name="copy" size={14} tone="sage" />
                     <span>Copy email address</span>
                   </>
                 )}
               </button>
+
+              <div className="flex items-center gap-2" aria-label="Quick social links">
+                <SocialIconButton
+                  href={PORTFOLIO_PROFILE.github}
+                  icon="github"
+                  label="Visit GitHub profile"
+                  tooltip="GitHub"
+                />
+                <SocialIconButton
+                  href={PORTFOLIO_PROFILE.linkedin}
+                  icon="linkedin"
+                  label="Visit LinkedIn profile"
+                  tooltip="LinkedIn"
+                />
+                <SocialIconButton
+                  href={`mailto:${PORTFOLIO_PROFILE.email}`}
+                  icon="mail"
+                  label="Send email to Deep Butani"
+                  tooltip="Email"
+                />
+              </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#9CAF88]/30">
             <a
               href={`tel:${PORTFOLIO_PROFILE.phone.replace(/\s+/g, '')}`}
-              className="observatory-panel rounded-xl p-4 flex items-center gap-3 text-sm text-[#1A211C] hover:border-[#4E6140]/60 transition-colors"
+              className="group observatory-panel rounded-xl p-4 flex items-center gap-3 text-sm text-[#1A211C] hover:border-[#4E6140]/60 transition-colors"
             >
-              <Phone className="w-4 h-4 text-[#4E6140] shrink-0" aria-hidden="true" />
+              <IconBadge size="sm" variant="glass">
+                <Icon name="phone" size={15} tone="sage" glow />
+              </IconBadge>
               <span className="font-mono-label tabular-nums">
                 {PORTFOLIO_PROFILE.phone}
               </span>
             </a>
 
-            <div className="observatory-panel rounded-xl p-4 flex items-center gap-3 text-sm text-[#1A211C]">
-              <MapPin className="w-4 h-4 text-[#4E6140] shrink-0" aria-hidden="true" />
+            <div className="group observatory-panel rounded-xl p-4 flex items-center gap-3 text-sm text-[#1A211C]">
+              <IconBadge size="sm" variant="glass">
+                <Icon name="map-pin" size={15} tone="sage" glow />
+              </IconBadge>
               <span>{PORTFOLIO_PROFILE.location}</span>
             </div>
 
@@ -217,9 +234,11 @@ export const ContactSection: React.FC = () => {
               href={PORTFOLIO_PROFILE.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="observatory-panel rounded-xl p-4 flex items-center gap-3 text-sm text-[#1A211C] hover:border-[#4E6140]/60 transition-colors"
+              className="group observatory-panel rounded-xl p-4 flex items-center gap-3 text-sm text-[#1A211C] hover:border-[#4E6140]/60 transition-colors"
             >
-              <Linkedin className="w-4 h-4 text-[#4E6140] shrink-0" aria-hidden="true" />
+              <IconBadge size="sm" variant="glass">
+                <Icon name="linkedin" size={15} tone="sage" glow />
+              </IconBadge>
               <span>LinkedIn Profile</span>
             </a>
 
@@ -227,9 +246,11 @@ export const ContactSection: React.FC = () => {
               href={PORTFOLIO_PROFILE.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="observatory-panel rounded-xl p-4 flex items-center gap-3 text-sm text-[#1A211C] hover:border-[#4E6140]/60 transition-colors"
+              className="group observatory-panel rounded-xl p-4 flex items-center gap-3 text-sm text-[#1A211C] hover:border-[#4E6140]/60 transition-colors"
             >
-              <Github className="w-4 h-4 text-[#4E6140] shrink-0" aria-hidden="true" />
+              <IconBadge size="sm" variant="glass">
+                <Icon name="github" size={15} tone="sage" glow />
+              </IconBadge>
               <span>GitHub (@DEEP639936)</span>
             </a>
           </div>
@@ -243,7 +264,7 @@ export const ContactSection: React.FC = () => {
         >
           <div className="flex items-center justify-between gap-2 text-xs font-mono-label tracking-wider text-[#4E6140]">
             <span className="inline-flex items-center gap-2">
-              <Mail className="w-4 h-4" aria-hidden="true" />
+              <Icon name="mail" size={16} tone="sage" />
               <span>Direct Message</span>
             </span>
             <span className="text-[11px] text-[#525D54]">
@@ -362,12 +383,12 @@ export const ContactSection: React.FC = () => {
             >
               {submitState.status === 'sending' ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <Icon name="loader" size={16} tone="light" />
                   <span>Sending Message...</span>
                 </>
               ) : (
                 <>
-                  <Send className="w-4 h-4" aria-hidden="true" />
+                  <Icon name="send" size={16} tone="light" />
                   <span>Send Message</span>
                 </>
               )}
@@ -379,10 +400,7 @@ export const ContactSection: React.FC = () => {
               role="status"
               className="rounded-xl border border-[#4E6140]/40 bg-[#EDF1E8] px-4 py-3 flex items-start gap-3 text-sm text-[#1A211C]"
             >
-              <CheckCircle2
-                className="w-4 h-4 text-[#4E6140] mt-0.5 shrink-0"
-                aria-hidden="true"
-              />
+              <Icon name="check-circle" size={18} tone="sage" glow className="mt-0.5" />
               <p>
                 Message delivered to Deep Butani. Thank you for reaching out — I will reply to your email shortly.
               </p>
@@ -399,7 +417,7 @@ export const ContactSection: React.FC = () => {
                 href={submitState.mailtoHref}
                 className="inline-flex items-center gap-1.5 font-mono-label font-semibold text-[#4E6140] hover:text-[#1A211C] underline underline-offset-4 self-start"
               >
-                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                <Icon name="mail" size={14} tone="sage" />
                 <span>Open draft in email app</span>
               </a>
             </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowDownToLine, Check, Menu, X } from 'lucide-react';
+import { Icon } from './icons/LuxuryIcons';
 import { SectionId } from '../data/portfolio';
 import { triggerResumeDownload } from '../utils/resumeTrigger';
 
@@ -81,12 +81,12 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
           >
             {downloadState === 'done' ? (
               <>
-                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                <Icon name="check" size={14} tone="light" />
                 <span>Resume Downloaded</span>
               </>
             ) : (
               <>
-                <ArrowDownToLine className="w-3.5 h-3.5" aria-hidden="true" />
+                <Icon name="download" size={14} tone="light" />
                 <span>
                   {downloadState === 'loading' ? 'Preparing PDF...' : 'Download Resume'}
                 </span>
@@ -102,9 +102,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
             className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#9CAF88]/50 text-[#1A211C] hover:border-[#4E6140] transition-colors"
           >
             {mobileOpen ? (
-              <X className="w-5 h-5" aria-hidden="true" />
+              <Icon name="close" size={20} tone="ink" />
             ) : (
-              <Menu className="w-5 h-5" aria-hidden="true" />
+              <Icon name="menu" size={20} tone="ink" />
             )}
           </button>
         </div>
@@ -140,12 +140,12 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
           >
             {downloadState === 'done' ? (
               <>
-                <Check className="w-4 h-4" aria-hidden="true" />
+                <Icon name="check" size={16} tone="light" />
                 <span>Resume Downloaded</span>
               </>
             ) : (
               <>
-                <ArrowDownToLine className="w-4 h-4" aria-hidden="true" />
+                <Icon name="download" size={16} tone="light" />
                 <span>Download Resume</span>
               </>
             )}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Award, CheckCircle2 } from 'lucide-react';
+import { Icon, IconBadge } from '../components/icons/LuxuryIcons';
 import { ACHIEVEMENTS, CERTIFICATIONS } from '../data/portfolio';
 import { TiltCard } from '../components/TiltCard';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -19,10 +19,13 @@ export const CertificationsSection: React.FC = () => {
       <div className="max-w-7xl mx-auto flex flex-col gap-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-mono-label tracking-widest text-[#4E6140] mb-3">
+            <p className="luxury-eyebrow mb-3">
               05. Certifications &amp; Achievements
             </p>
-            <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-[#1A211C] text-balance leading-[1.04]">
+            <h2
+              className="font-display font-semibold tracking-[-0.02em] text-[#1A211C] text-balance leading-[1.02]"
+              style={{ fontSize: 'var(--text-section)' }}
+            >
               Verified cloud &amp; AI credentials.
             </h2>
           </div>
@@ -57,10 +60,7 @@ export const CertificationsSection: React.FC = () => {
                   </div>
                   <div className="pt-3 border-t border-[#9CAF88]/25 flex items-center justify-between text-xs text-[#525D54]">
                     <span>{cert.issuer}</span>
-                    <CheckCircle2
-                      className="w-4 h-4 text-[#4E6140]"
-                      aria-hidden="true"
-                    />
+                    <Icon name="check-circle" size={18} tone="sage" glow />
                   </div>
                 </div>
               </TiltCard>
@@ -87,8 +87,10 @@ export const CertificationsSection: React.FC = () => {
           </div>
 
           <div className="relative z-10 p-6 sm:p-10 max-w-3xl">
-            <div className="flex items-center gap-2.5 text-xs font-mono-label tracking-widest text-[#4E6140] mb-6">
-              <Award className="w-4 h-4" aria-hidden="true" />
+            <div className="flex items-center gap-3 luxury-eyebrow mb-6">
+              <IconBadge size="sm" variant="glass">
+                <Icon name="award" size={16} tone="sage" glow />
+              </IconBadge>
               <span>Achievements &amp; Activities</span>
             </div>
             <div className="flex flex-col gap-5">

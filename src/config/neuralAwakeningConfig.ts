@@ -53,16 +53,17 @@ export const NEURAL_AWAKENING_CONFIG = {
     flyThroughEnd: 12.0,
   },
 
-  /** Luxury obsidian, champagne gold, platinum white & electric AI accents */
+  /** Portfolio-matched Botanical Ink, Sage & Off-White Ivory palette */
   colors: {
-    obsidian: '#040508',
-    obsidianDeep: '#020305',
-    champagneGold: '#E3C382',
-    goldSoft: '#F3DFB2',
-    platinum: '#F8F7F4',
-    electricCyan: '#38BDF8',
-    aiViolet: '#8B5CF6',
-    mutedText: '#B7BDC8',
+    obsidian: '#111612',
+    obsidianDeep: '#0B0F0C',
+    sage: '#9CAF88',
+    sageSoft: '#D5E0C9',
+    sageMid: '#6F855C',
+    sageDeep: '#4E6140',
+    ivory: '#F7F5EF',
+    creamPure: '#FCFAF5',
+    mutedText: '#C5CEBC',
   },
 
   /** Adaptive budgets (auto-selected by viewport width, DPR & CPU cores) */

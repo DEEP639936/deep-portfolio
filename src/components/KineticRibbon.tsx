@@ -1,5 +1,6 @@
 import React from 'react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { Icon } from './icons/LuxuryIcons';
 
 const RIBBON_ITEMS = [
   'Python',
@@ -44,12 +45,7 @@ export const KineticRibbon: React.FC = () => {
             <span className="font-display text-lg sm:text-xl font-medium tracking-tight text-[#1A211C]/85 hover:text-[#4E6140] transition-colors whitespace-nowrap">
               {label}
             </span>
-            <span
-              aria-hidden="true"
-              className="text-[#6F855C] text-xs font-mono-label"
-            >
-              +
-            </span>
+            <Icon name="diamond" size={11} tone="sage" className="opacity-75" />
           </React.Fragment>
         ))}
       </div>

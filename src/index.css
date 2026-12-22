@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Space Grotesk", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
+  /* Existing Sage & Off-White color tokens (unchanged) */
   --color-cream: #F7F5EF;
   --color-ivory: #FCFAF5;
   --color-sage: #9CAF88;
@@ -17,13 +18,28 @@
 
 :root {
   color-scheme: light;
+  /* Palette tokens (preserved exactly) */
   --bg-cream: #F7F5EF;
   --bg-ivory: #FCFAF5;
   --accent-sage: #9CAF88;
   --accent-sage-deep: #4E6140;
+  --accent-sage-mid: #6F855C;
   --accent-sage-soft: #E5EBE0;
   --text-ink: #1A211C;
   --text-muted: #525D54;
+
+  /* Fluid luxury type scale */
+  --text-hero: clamp(3.6rem, 8.2vw, 7.15rem);
+  --text-section: clamp(2.55rem, 4.8vw, 3.85rem);
+  --text-card: clamp(1.5rem, 2.4vw, 2.15rem);
+  --text-subhead: clamp(1.05rem, 1.5vw, 1.25rem);
+  --text-body: clamp(0.95rem, 1.05vw, 1.06rem);
+  --text-eyebrow: 0.72rem;
+
+  /* Luxury icon customization knobs */
+  --icon-stroke-width: 1.45;
+  --icon-glow-sage: drop-shadow(0 0 8px rgba(156, 175, 136, 0.36));
+  --icon-glow-strong: drop-shadow(0 0 12px rgba(78, 97, 64, 0.42));
 }
 
 html {
@@ -32,6 +48,9 @@ html {
   font-family: var(--font-sans);
   scroll-behavior: smooth;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -39,6 +58,14 @@ body {
   color: var(--text-ink);
   overflow-x: hidden;
   min-height: 100vh;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-feature-settings: "kern" 1, "liga" 1, "dlig" 1, "lnum" 1;
+  font-variant-numeric: lining-nums;
+  text-wrap: balance;
 }
 
 /* Sage & Off-White scrollbars */
@@ -87,11 +114,23 @@ body {
 
 .font-display {
   font-family: var(--font-display);
+  font-feature-settings: "kern" 1, "liga" 1, "dlig" 1, "lnum" 1;
+  font-variant-numeric: lining-nums;
 }
 
 .font-mono-label {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+.luxury-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-sage-deep);
 }
 
 .tabular-nums {
@@ -117,10 +156,81 @@ body {
 }
 
 .ink-headline-text {
-  background: linear-gradient(170deg, #1A211C 0%, #2C382E 58%, #4E6140 100%);
+  background: linear-gradient(168deg, #1A211C 0%, #2C382E 52%, #4E6140 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Jewel-like glass & metallic icon badge surfaces (existing palette only) */
+.luxury-icon-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.luxury-icon-badge-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(252, 250, 245, 0.96) 0%,
+    rgba(229, 235, 224, 0.88) 100%
+  );
+  border: 1px solid rgba(111, 133, 92, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(78, 97, 64, 0.08),
+    0 8px 18px -10px rgba(26, 33, 28, 0.2),
+    0 0 16px -8px rgba(156, 175, 136, 0.48);
+}
+
+.luxury-icon-badge-forest {
+  background: linear-gradient(
+    145deg,
+    #4E6140 0%,
+    #3D4E31 100%
+  );
+  border: 1px solid rgba(156, 175, 136, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(247, 245, 239, 0.24),
+    0 10px 22px -12px rgba(26, 33, 28, 0.42);
+}
+
+.luxury-icon-badge-ivory {
+  background: linear-gradient(
+    145deg,
+    rgba(252, 250, 245, 0.98) 0%,
+    rgba(247, 245, 239, 0.92) 100%
+  );
+  border: 1px solid rgba(156, 175, 136, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 6px 14px -8px rgba(78, 97, 64, 0.25);
+}
+
+.group:hover .luxury-icon-badge-hover,
+.luxury-icon-badge-hover:hover {
+  transform: translate3d(0, -2px, 0) scale(1.04);
+  border-color: rgba(78, 97, 64, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 12px 24px -10px rgba(78, 97, 64, 0.34),
+    0 0 20px -6px rgba(156, 175, 136, 0.62);
+}
+
+/* Subtle SVG icon stroke-draw hover glint */
+.luxury-icon-svg {
+  filter: var(--icon-glow-sage);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), filter 240ms ease;
+}
+
+.group:hover .luxury-icon-svg {
+  filter: var(--icon-glow-strong);
 }
 
 /* Accessible focus outlines */
@@ -250,13 +360,15 @@ body {
   animation: buttonRipple 550ms ease-out forwards;
 }
 
-/* THE NEURAL AWAKENING intro styles (scoped, zero impact on main portfolio) */
+/* THE NEURAL AWAKENING intro styles (matched to portfolio Sage & Off-White theme) */
 .font-luxury {
-  font-family: "Cormorant Garamond", "Space Grotesk", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-feature-settings: "kern" 1, "liga" 1, "dlig" 1, "lnum" 1;
+  font-variant-numeric: lining-nums;
 }
 
 .awakening-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.055'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.045'/%3E%3C/svg%3E");
 }
 
 @keyframes awakeningShimmer {
@@ -271,13 +383,13 @@ body {
 .awakening-metallic-name {
   background: linear-gradient(
     102deg,
-    #BFA065 0%,
-    #F8F7F4 22%,
-    #E3C382 42%,
-    #FFFFFF 52%,
-    #C9A96A 68%,
-    #F8F7F4 86%,
-    #BFA065 100%
+    #8CA078 0%,
+    #F7F5EF 24%,
+    #C6D4B8 46%,
+    #FCFAF5 56%,
+    #9CAF88 74%,
+    #F7F5EF 90%,
+    #8CA078 100%
   );
   background-size: 240% 100%;
   -webkit-background-clip: text;
@@ -319,20 +431,20 @@ body {
     text-shadow: 0 0 0 transparent;
   }
   18% {
-    transform: translate3d(-3px, 1px, 0);
-    text-shadow: -3px 0 rgba(56, 189, 248, 0.85), 3px 0 rgba(139, 92, 246, 0.78);
+    transform: translate3d(-2px, 1px, 0);
+    text-shadow: -3px 0 rgba(156, 175, 136, 0.85), 3px 0 rgba(247, 245, 239, 0.72);
   }
   36% {
-    transform: translate3d(3px, -1px, 0);
-    text-shadow: 2px 0 rgba(227, 195, 130, 0.85), -2px 0 rgba(56, 189, 248, 0.75);
+    transform: translate3d(2px, -1px, 0);
+    text-shadow: 2px 0 rgba(229, 235, 224, 0.8), -2px 0 rgba(111, 133, 92, 0.75);
   }
   55% {
     transform: translate3d(-1px, 0, 0);
-    text-shadow: -1px 0 rgba(139, 92, 246, 0.65), 1px 0 rgba(248, 247, 244, 0.6);
+    text-shadow: -1px 0 rgba(156, 175, 136, 0.55), 1px 0 rgba(247, 245, 239, 0.55);
   }
   100% {
     transform: translate3d(0, 0, 0);
-    text-shadow: 0 0 28px rgba(227, 195, 130, 0.25);
+    text-shadow: 0 0 24px rgba(156, 175, 136, 0.28);
   }
 }
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUp, RotateCcw } from 'lucide-react';
+import { Icon, SocialIconButton } from '../components/icons/LuxuryIcons';
 import { PORTFOLIO_PROFILE } from '../data/portfolio';
 
 interface FooterSectionProps {
@@ -28,14 +28,34 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
           Designed and engineered by {PORTFOLIO_PROFILE.name}
         </p>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <div className="flex items-center gap-2 mr-1" aria-label="Social profiles">
+            <SocialIconButton
+              href={PORTFOLIO_PROFILE.github}
+              icon="github"
+              label="GitHub profile"
+              tooltip="GitHub"
+            />
+            <SocialIconButton
+              href={PORTFOLIO_PROFILE.linkedin}
+              icon="linkedin"
+              label="LinkedIn profile"
+              tooltip="LinkedIn"
+            />
+            <SocialIconButton
+              href={`mailto:${PORTFOLIO_PROFILE.email}`}
+              icon="mail"
+              label="Email Deep Butani"
+              tooltip="Email"
+            />
+          </div>
           {onReplayIntro && (
             <button
               type="button"
               onClick={onReplayIntro}
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#9CAF88]/55 bg-[#FCFAF5] text-[#2E3830] hover:border-[#4E6140] hover:text-[#1A211C] transition-colors whitespace-nowrap cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <Icon name="rotate" size={14} tone="sage" />
               <span>Replay Intro</span>
             </button>
           )}
@@ -45,7 +65,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#4E6140]/45 bg-[#FCFAF5] text-[#1A211C] hover:border-[#4E6140] hover:bg-[#E5EBE0] transition-colors whitespace-nowrap cursor-pointer"
           >
             <span>Back to top</span>
-            <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+            <Icon name="arrow-up" size={14} tone="ink" />
           </button>
         </div>
       </div>

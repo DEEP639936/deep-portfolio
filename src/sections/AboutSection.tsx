@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Layers } from 'lucide-react';
+import { Icon, IconBadge } from '../components/icons/LuxuryIcons';
 import { PORTFOLIO_PROFILE, SOFT_SKILLS } from '../data/portfolio';
 import { TiltCard } from '../components/TiltCard';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -19,10 +19,13 @@ export const AboutSection: React.FC = () => {
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
         <div className="lg:col-span-5 flex flex-col gap-6">
           <div>
-            <p className="text-xs font-mono-label tracking-widest text-[#4E6140] mb-3">
+            <p className="luxury-eyebrow mb-3">
               01. About
             </p>
-            <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-[#1A211C] text-balance leading-[1.04]">
+            <h2
+              className="font-display font-semibold tracking-[-0.02em] text-[#1A211C] text-balance leading-[1.02]"
+              style={{ fontSize: 'var(--text-section)' }}
+            >
               Engineering intelligence from data to deployment.
             </h2>
           </div>
@@ -38,8 +41,10 @@ export const AboutSection: React.FC = () => {
                   className="w-full h-full object-cover object-center saturate-[0.35] hue-rotate-[-95deg] brightness-[0.95] contrast-[1.05]"
                 />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center bg-[#E5EBE0] text-[#4E6140]">
-                  <Layers className="w-8 h-8 mb-2" aria-hidden="true" />
+                <div className="w-full h-full flex flex-col items-center justify-center bg-[#E5EBE0] text-[#4E6140] gap-2.5">
+                  <IconBadge size="lg" variant="glass">
+                    <Icon name="layers" size={22} tone="sage" glow />
+                  </IconBadge>
                   <span className="text-xs font-mono-label text-[#525D54]">
                     Neural Core Architecture
                   </span>
@@ -85,7 +90,7 @@ export const AboutSection: React.FC = () => {
 
           {/* Soft Skills Architectural Grid */}
           <div>
-            <h3 className="text-xs font-mono-label tracking-widest text-[#4E6140] mb-4">
+            <h3 className="luxury-eyebrow mb-4">
               Core Strengths &amp; Soft Skills
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

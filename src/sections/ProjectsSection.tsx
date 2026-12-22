@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, ExternalLink, Github, X } from 'lucide-react';
+import { Icon } from '../components/icons/LuxuryIcons';
 import { PROJECTS, ProjectItem } from '../data/portfolio';
 import { TiltCard } from '../components/TiltCard';
 import { HazardLensPreview } from '../components/HazardLensPreview';
@@ -37,10 +37,13 @@ export const ProjectsSection: React.FC = () => {
       <div className="max-w-7xl mx-auto flex flex-col gap-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-mono-label tracking-widest text-[#4E6140] mb-3">
+            <p className="luxury-eyebrow mb-3">
               04. Projects
             </p>
-            <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-[#1A211C] text-balance leading-[1.04]">
+            <h2
+              className="font-display font-semibold tracking-[-0.02em] text-[#1A211C] text-balance leading-[1.02]"
+              style={{ fontSize: 'var(--text-section)' }}
+            >
               Flagship AI systems.
             </h2>
           </div>
@@ -125,7 +128,7 @@ export const ProjectsSection: React.FC = () => {
                           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#4E6140] text-[#F7F5EF] text-xs font-semibold tracking-wide hover:bg-[#3F4F33] shadow-[0_8px_20px_-8px_rgba(78,97,64,0.45)] transition-all whitespace-nowrap"
                         >
                           <span>Live Demo</span>
-                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                          <Icon name="external" size={14} tone="light" />
                         </a>
                         <a
                           href={project.github}
@@ -133,7 +136,7 @@ export const ProjectsSection: React.FC = () => {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#9CAF88]/55 bg-[#FCFAF5] text-[#1A211C] text-xs font-medium tracking-wide hover:border-[#4E6140] hover:bg-[#EDF1E8] transition-colors whitespace-nowrap"
                         >
-                          <Github className="w-3.5 h-3.5" aria-hidden="true" />
+                          <Icon name="github" size={14} tone="sage" />
                           <span>GitHub</span>
                         </a>
                         <button
@@ -142,7 +145,7 @@ export const ProjectsSection: React.FC = () => {
                           className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#9CAF88]/60 bg-[#E5EBE0] text-[#1A211C] text-xs font-mono-label hover:bg-[#D5E0CA] hover:border-[#4E6140] transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <span>Case Study</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          <Icon name="arrow-up-right" size={14} tone="ink" />
                         </button>
                       </div>
                     </div>
@@ -207,7 +210,7 @@ export const ProjectsSection: React.FC = () => {
                 aria-label="Close case study modal"
                 className="absolute top-4 right-4 w-9 h-9 rounded-lg border border-[#9CAF88]/50 bg-[#F7F5EF] text-[#1A211C] hover:border-[#4E6140] hover:bg-[#EDF1E8] flex items-center justify-center transition-colors cursor-pointer"
               >
-                <X className="w-4 h-4" aria-hidden="true" />
+                <Icon name="close" size={16} tone="ink" />
               </button>
 
               <div className="pr-10">
@@ -315,7 +318,7 @@ export const ProjectsSection: React.FC = () => {
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#4E6140] text-[#F7F5EF] text-xs font-semibold tracking-wide hover:bg-[#3F4F33] transition-all whitespace-nowrap"
                 >
                   <span>Open Live Demo</span>
-                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Icon name="external" size={14} tone="light" />
                 </a>
                 <a
                   href={selectedProject.github}
@@ -323,7 +326,7 @@ export const ProjectsSection: React.FC = () => {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-[#9CAF88]/55 bg-[#F7F5EF] text-[#1A211C] text-xs font-medium tracking-wide hover:border-[#4E6140] transition-colors whitespace-nowrap"
                 >
-                  <Github className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Icon name="github" size={14} tone="sage" />
                   <span>View Source on GitHub</span>
                 </a>
               </div>

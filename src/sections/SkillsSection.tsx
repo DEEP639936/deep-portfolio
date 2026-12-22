@@ -10,6 +10,7 @@ import {
   getConnectedNodeIds,
 } from '../utils/portfolioLogic';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { IconBadge, TechBadgeIcon } from '../components/icons/LuxuryIcons';
 
 const FILTER_CATEGORIES: { id: SkillCategory; label: string }[] = [
   { id: 'All', label: 'All' },
@@ -70,10 +71,13 @@ export const SkillsSection: React.FC = () => {
         {/* Section Header + Category Filters */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-mono-label tracking-widest text-[#4E6140] mb-3">
+            <p className="luxury-eyebrow mb-3">
               03. Skills
             </p>
-            <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-[#1A211C] text-balance leading-[1.04]">
+            <h2
+              className="font-display font-semibold tracking-[-0.02em] text-[#1A211C] text-balance leading-[1.02]"
+              style={{ fontSize: 'var(--text-section)' }}
+            >
               Synaptic skill architecture.
             </h2>
             <p className="mt-3 max-w-xl text-sm sm:text-base text-[#525D54]">
@@ -269,7 +273,7 @@ export const SkillsSection: React.FC = () => {
                       y={-radius - 1.2}
                       textAnchor="middle"
                       fontSize={isActive ? '2.45' : '2.1'}
-                      fontFamily="Plus Jakarta Sans, sans-serif"
+                      fontFamily="Manrope, sans-serif"
                       fontWeight={isActive || isNeighbor ? 600 : 500}
                       fill={
                         isActive
@@ -342,13 +346,18 @@ export const SkillsSection: React.FC = () => {
           ).map((group, idx) => (
             <div
               key={group.title}
-              className="observatory-panel rounded-2xl p-6 flex flex-col gap-4 hover:border-[#4E6140]/55 transition-colors"
+              className="group observatory-panel rounded-2xl p-6 flex flex-col gap-4 hover:border-[#4E6140]/55 transition-colors"
             >
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-xl font-bold tracking-tight text-[#1A211C]">
-                  {group.title}
-                </h3>
-                <span className="text-[11px] font-mono-label tabular-nums text-[#4E6140]">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <IconBadge size="md" variant="glass">
+                    <TechBadgeIcon category={group.category} size={18} tone="sage" />
+                  </IconBadge>
+                  <h3 className="font-display text-2xl font-semibold tracking-tight text-[#1A211C] truncate">
+                    {group.title}
+                  </h3>
+                </div>
+                <span className="text-[11px] font-mono-label tabular-nums text-[#4E6140] shrink-0">
                   0{group.items.length}
                 </span>
               </div>

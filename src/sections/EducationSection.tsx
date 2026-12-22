@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { GraduationCap } from 'lucide-react';
+import { Icon, IconBadge } from '../components/icons/LuxuryIcons';
 import { EDUCATION } from '../data/portfolio';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
@@ -17,10 +17,13 @@ export const EducationSection: React.FC = () => {
     >
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div className="lg:col-span-4">
-          <p className="text-xs font-mono-label tracking-widest text-[#4E6140] mb-3">
+          <p className="luxury-eyebrow mb-3">
             06. Education
           </p>
-          <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-[#1A211C] text-balance leading-[1.04]">
+          <h2
+            className="font-display font-semibold tracking-[-0.02em] text-[#1A211C] text-balance leading-[1.02]"
+            style={{ fontSize: 'var(--text-section)' }}
+          >
             Academic foundation.
           </h2>
         </div>
@@ -50,12 +53,9 @@ export const EducationSection: React.FC = () => {
 
           <div className="relative z-10 p-6 sm:p-8 lg:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="flex items-start gap-4">
-              <div className="w-11 h-11 rounded-xl border border-[#9CAF88]/55 bg-[#EDF1E8] flex items-center justify-center shrink-0">
-                <GraduationCap
-                  className="w-5 h-5 text-[#4E6140]"
-                  aria-hidden="true"
-                />
-              </div>
+              <IconBadge size="lg" variant="glass">
+                <Icon name="graduation" size={22} tone="sage" glow />
+              </IconBadge>
               <div>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#1A211C]">
                   {EDUCATION.degree}

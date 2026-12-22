@@ -1,12 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ArrowDown,
-  ArrowDownToLine,
-  ArrowUpRight,
-  Check,
-  MapPin,
-} from 'lucide-react';
+import { Icon } from '../components/icons/LuxuryIcons';
 import { PORTFOLIO_PROFILE } from '../data/portfolio';
 import { MagneticButton } from '../components/MagneticButton';
 import { TiltCard } from '../components/TiltCard';
@@ -50,9 +44,9 @@ export const HeroSection: React.FC = () => {
       <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         {/* Left Primary Typographic Anchor */}
         <div className="lg:col-span-7 flex flex-col gap-6">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono-label tracking-widest text-[#4E6140]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 luxury-eyebrow">
             <span className="inline-flex items-center gap-2 whitespace-nowrap">
-              <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <Icon name="map-pin" size={14} tone="sage" />
               <span>{PORTFOLIO_PROFILE.location}</span>
             </span>
             <span aria-hidden="true" className="text-[#9CAF88] hidden sm:inline">
@@ -63,10 +57,10 @@ export const HeroSection: React.FC = () => {
             </span>
           </div>
 
-          {/* Sculptural Space Grotesk split-text reveal */}
+          {/* Sculptural Cormorant Garamond split-text reveal */}
           <h1
-            className="font-display font-bold tracking-[-0.04em] text-[#1A211C] text-balance leading-[0.94]"
-            style={{ fontSize: 'clamp(3.35rem, 7.6vw, 6.4rem)' }}
+            className="font-display font-semibold tracking-[-0.025em] text-[#1A211C] text-balance leading-[0.94]"
+            style={{ fontSize: 'var(--text-hero)' }}
             aria-label={PORTFOLIO_PROFILE.name}
           >
             {letters.map((char, idx) => (
@@ -110,7 +104,7 @@ export const HeroSection: React.FC = () => {
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <MagneticButton href="#projects" variant="primary">
               <span>View Projects</span>
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              <Icon name="arrow-up-right" size={16} tone="light" />
             </MagneticButton>
 
             <MagneticButton
@@ -123,12 +117,12 @@ export const HeroSection: React.FC = () => {
             >
               {resumeState === 'done' ? (
                 <>
-                  <Check className="w-4 h-4 text-[#4E6140]" aria-hidden="true" />
+                  <Icon name="check" size={16} tone="sage" />
                   <span>Resume Downloaded</span>
                 </>
               ) : (
                 <>
-                  <ArrowDownToLine className="w-4 h-4" aria-hidden="true" />
+                  <Icon name="download" size={16} tone="sage" />
                   <span>
                     {resumeState === 'loading' ? 'Preparing PDF...' : 'Download Resume'}
                   </span>
@@ -142,7 +136,7 @@ export const HeroSection: React.FC = () => {
             className="mt-2 inline-flex items-center gap-2 text-xs font-mono-label tracking-wider text-[#525D54] hover:text-[#4E6140] transition-colors self-start"
           >
             <span>Scroll to explore</span>
-            <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+            <Icon name="arrow-down" size={14} tone="muted" />
           </a>
         </div>
 
