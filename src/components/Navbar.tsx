@@ -16,8 +16,10 @@ interface NavbarProps {
 const NAV_LINKS: { id: SectionId; label: string }[] = [
   { id: 'about', label: 'About' },
   { id: 'experience', label: 'Experience' },
+  { id: 'education', label: 'Education' },
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
+  { id: 'ask-deep', label: 'Ask Deep' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -78,10 +80,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           Deep Butani
         </a>
 
-        {/* Zone 2: 5 concise single-line navigation links */}
+        {/* Zone 2: 7 concise single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-[#525D54]"
+          className="hidden lg:flex items-center gap-4 xl:gap-6 text-sm font-medium text-[#525D54]"
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
@@ -165,7 +167,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#9CAF88]/50 text-[#1A211C] hover:border-[#4E6140] transition-colors shrink-0 cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#9CAF88]/50 text-[#1A211C] hover:border-[#4E6140] transition-colors shrink-0 cursor-pointer"
           >
             {mobileOpen ? (
               <Icon name="close" size={18} tone="ink" />
@@ -181,7 +183,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <nav
           id="mobile-nav"
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-[#9CAF88]/30 bg-[#F7F5EF] px-6 py-5 flex flex-col gap-3"
+          className="lg:hidden border-t border-[#9CAF88]/30 bg-[#F7F5EF] px-6 py-5 flex flex-col gap-2"
         >
           {NAV_LINKS.map((link) => (
             <a

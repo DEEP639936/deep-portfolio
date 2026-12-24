@@ -114,30 +114,32 @@ export const StatsBar: React.FC = () => {
     <div
       ref={containerRef}
       aria-label="Portfolio highlights and milestones"
-      className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-14 sm:mb-16"
+      className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-12 sm:mb-16"
     >
       {STATS.map((stat, idx) => (
         <div
           key={stat.id}
-          className="group observatory-panel spotlight-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 hover:border-[#4E6140]/55 transition-colors"
+          className="group observatory-panel spotlight-card rounded-2xl p-3.5 sm:p-6 flex flex-col justify-between gap-3 sm:gap-4 hover:border-[#4E6140]/55 transition-colors"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="luxury-eyebrow text-[10px] tracking-[0.16em]">
+          <div className="flex items-start justify-between gap-2 min-w-0">
+            <span className="font-mono-label uppercase font-medium text-[#4E6140] text-[9.5px] sm:text-[10px] tracking-[0.06em] sm:tracking-[0.14em] leading-snug min-w-0 break-words">
               {stat.label}
             </span>
-            <IconBadge size="sm" variant="glass">
-              <Icon name={stat.icon} size={15} tone="sage" glow />
-            </IconBadge>
+            <span className="hidden sm:inline-flex shrink-0">
+              <IconBadge size="sm" variant="glass">
+                <Icon name={stat.icon} size={14} tone="sage" glow />
+              </IconBadge>
+            </span>
           </div>
 
           <div>
             <p
               className="font-display font-semibold tracking-tight text-[#1A211C] tabular-nums leading-none"
-              style={{ fontSize: 'clamp(2.25rem, 3.8vw, 3.25rem)' }}
+              style={{ fontSize: 'clamp(1.85rem, 3.8vw, 3.25rem)' }}
             >
               {formatStat(values[idx], stat.padZero, stat.suffix)}
             </p>
-            <p className="mt-2 text-xs text-[#525D54] leading-snug">
+            <p className="mt-1.5 sm:mt-2 text-[11px] sm:text-xs text-[#525D54] leading-snug">
               {stat.detail}
             </p>
           </div>

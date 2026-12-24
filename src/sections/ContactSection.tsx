@@ -138,11 +138,11 @@ export const ContactSection: React.FC = () => {
   return (
     <section
       id="contact"
-      className="relative py-24 sm:py-32 px-5 sm:px-8 border-t border-[#9CAF88]/30"
+      className="relative py-16 sm:py-24 lg:py-32 px-5 sm:px-8 border-t border-[#9CAF88]/30"
     >
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
         {/* Left Direct Contact */}
-        <div className="lg:col-span-6 flex flex-col gap-8">
+        <div className="lg:col-span-6 flex flex-col gap-7 sm:gap-8">
           <div>
             <p className="luxury-eyebrow mb-3">
               07. Contact
@@ -305,7 +305,7 @@ export const ContactSection: React.FC = () => {
                 autoComplete="name"
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-sm text-[#1A211C] placeholder:text-[#5E6B60] focus:border-[#4E6140] transition-colors"
+                className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-base sm:text-sm text-[#1A211C] placeholder:text-[#5E6B60] focus:border-[#4E6140] transition-colors"
               />
               {errors.name && (
                 <p id="contact-name-error" role="alert" className="text-xs text-[#9A3412]">
@@ -330,7 +330,7 @@ export const ContactSection: React.FC = () => {
                 autoComplete="email"
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-sm text-[#1A211C] placeholder:text-[#5E6B60] focus:border-[#4E6140] transition-colors"
+                className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-base sm:text-sm text-[#1A211C] placeholder:text-[#5E6B60] focus:border-[#4E6140] transition-colors"
               />
               {errors.email && (
                 <p id="contact-email-error" role="alert" className="text-xs text-[#9A3412]">
@@ -355,7 +355,7 @@ export const ContactSection: React.FC = () => {
               placeholder="Project collaboration or role inquiry"
               aria-invalid={Boolean(errors.subject)}
               aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
-              className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-sm text-[#1A211C] placeholder:text-[#5E6B60] focus:border-[#4E6140] transition-colors"
+              className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-base sm:text-sm text-[#1A211C] placeholder:text-[#5E6B60] focus:border-[#4E6140] transition-colors"
             />
             {errors.subject && (
               <p id="contact-subject-error" role="alert" className="text-xs text-[#9A3412]">
@@ -379,7 +379,7 @@ export const ContactSection: React.FC = () => {
               placeholder="Share details about your team, timeline, or project..."
               aria-invalid={Boolean(errors.message)}
               aria-describedby={errors.message ? 'contact-message-error' : undefined}
-              className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-sm text-[#1A211C] placeholder:text-[#5E6B60] focus:border-[#4E6140] resize-y transition-colors"
+              className="px-3.5 py-2.5 rounded-lg bg-[#F7F5EF] border border-[#9CAF88]/50 text-base sm:text-sm text-[#1A211C] placeholder:text-[#5E6B60] focus:border-[#4E6140] resize-y transition-colors"
             />
             {errors.message && (
               <p id="contact-message-error" role="alert" className="text-xs text-[#9A3412]">

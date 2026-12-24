@@ -18,8 +18,8 @@ import { AboutSection } from './sections/AboutSection';
 import { ExperienceSection } from './sections/ExperienceSection';
 import { SkillsSection } from './sections/SkillsSection';
 import { ProjectsSection } from './sections/ProjectsSection';
-import { CertificationsSection } from './sections/CertificationsSection';
 import { EducationSection } from './sections/EducationSection';
+import { AskDeepSection } from './sections/AskDeepSection';
 import { ContactSection } from './sections/ContactSection';
 import { FooterSection } from './sections/FooterSection';
 import { useActiveSection } from './hooks/useActiveSection';
@@ -456,6 +456,9 @@ export default function App() {
             <ExperienceSection />
           </SectionMorph>
           <SectionMorph>
+            <EducationSection />
+          </SectionMorph>
+          <SectionMorph>
             <SkillsSection />
           </SectionMorph>
           <SectionMorph>
@@ -466,10 +469,7 @@ export default function App() {
             />
           </SectionMorph>
           <SectionMorph>
-            <CertificationsSection />
-          </SectionMorph>
-          <SectionMorph>
-            <EducationSection />
+            <AskDeepSection />
           </SectionMorph>
           <SectionMorph>
             <ContactSection />

@@ -51,11 +51,11 @@ export const AboutSection: React.FC = () => {
   return (
     <section
       id="about"
-      className="relative py-24 sm:py-32 px-5 sm:px-8 border-t border-[#9CAF88]/30"
+      className="relative py-16 sm:py-24 lg:py-32 px-4 sm:px-8 border-t border-[#9CAF88]/30"
     >
       <div className="max-w-7xl mx-auto">
         <StatsBar />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
         <div className="lg:col-span-5 flex flex-col gap-6">
           <div>
             <p className="luxury-eyebrow mb-3">
@@ -124,11 +124,11 @@ export const AboutSection: React.FC = () => {
               </div>
 
               {/* Interactive Bottom Mode Dock (replaces static "Data · Model · API") */}
-              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-3 pt-2 border-t border-[#9CAF88]/22">
+              <div className="absolute bottom-2.5 sm:bottom-3 left-3 sm:left-4 right-3 sm:right-4 flex items-center justify-between gap-2 sm:gap-3 pt-2 border-t border-[#9CAF88]/22">
                 <div
                   role="tablist"
                   aria-label="Neural artifact architecture layers"
-                  className="flex items-center gap-3.5"
+                  className="flex items-center gap-2.5 sm:gap-3.5"
                 >
                   {ARTIFACT_MODES.map((m, idx) => {
                     const isActive = m.id === artifactMode;

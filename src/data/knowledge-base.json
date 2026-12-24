@@ -1,0 +1,333 @@
+[
+  {
+    "id": "summary-overview",
+    "category": "summary",
+    "title": "Profile Summary",
+    "content": "Deep Butani is a final-year BSc Artificial Intelligence and Machine Learning student and AI/ML & Python Developer based in Mumbai, India. He focuses on designing scalable backend architectures and AI-powered applications that address real-world problems. His core technical foundation spans Python, FastAPI, REST APIs, SQL, Generative AI, Large Language Models (LLMs), Retrieval-Augmented Generation (RAG), and Natural Language Processing (NLP). Deep has deployed more than 10 projects, including two flagship full-stack AI systems—HazardLensAI and AttendX AI—demonstrating end-to-end ownership from model pipelines to cloud deployment.",
+    "keywords": [
+      "who is deep",
+      "about",
+      "background",
+      "summary",
+      "profile",
+      "bio",
+      "developer",
+      "mumbai",
+      "ai ml",
+      "python"
+    ]
+  },
+  {
+    "id": "education-bsc",
+    "category": "education",
+    "title": "Bachelor of Science in AI & ML",
+    "content": "Deep Butani is pursuing a Bachelor of Science (B.Sc.) in Artificial Intelligence and Machine Learning at KES Shroff College (monogram KS) in Mumbai, India. He began the degree program in May 2024 and is currently a final-year student (May 2024 - Present). Relevant coursework spans Machine Learning, Deep Learning, NLP, Data Analytics, SQL & Databases. Through applied academic builds, Deep independently architected and deployed HazardLensAI and AttendX AI alongside 10+ total deployed projects, and participated in NEOFuture Hackathon 2026.",
+    "keywords": [
+      "education",
+      "college",
+      "degree",
+      "bsc",
+      "university",
+      "kes shroff",
+      "study",
+      "graduation",
+      "student",
+      "academic",
+      "gpa",
+      "cgpa"
+    ]
+  },
+  {
+    "id": "experience-ten-intern",
+    "category": "experience",
+    "title": "Artificial Intelligence Intern — The Entrepreneurship Network",
+    "content": "Deep Butani holds an active (Current) Internship role as an Artificial Intelligence Intern at The Entrepreneurship Network (Limitless Technologies LLP), working remotely with a listed tenure of Nov 2026 - Jan 2027 (3 mos). In this internship, Deep executes weekly AI-domain deliverables combining Python engineering, Machine Learning pipelines, and applied Generative AI workflows. He is responsible for maintaining deliverable quality and on-time completion across a remote sprint cadence with the program coordinator, and collaborating clearly across team discussions to align weekly AI outputs.",
+    "keywords": [
+      "experience",
+      "internship",
+      "intern",
+      "work",
+      "entrepreneurship network",
+      "limitless technologies",
+      "remote",
+      "job",
+      "career",
+      "history",
+      "nov 2026",
+      "jan 2027"
+    ]
+  },
+  {
+    "id": "skills-programming-backend",
+    "category": "skills",
+    "title": "Programming Languages & Backend Engineering",
+    "content": "Deep Butani's primary programming languages are Python and SQL. Python serves as his core engineering language across FastAPI backend services, machine learning pipelines, data processing workflows, and computer vision applications. He pairs Python with SQL for relational querying and structured schema modeling across SQLite and MySQL databases. On the backend side, Deep builds REST APIs with FastAPI, implementing structured routing, JWT and bcrypt authentication, role-based access control (RBAC), SQLAlchemy ORM schemas, and request rate limiting as demonstrated in AttendX AI and HazardLensAI.",
+    "keywords": [
+      "skills",
+      "programming",
+      "python",
+      "sql",
+      "fastapi",
+      "rest api",
+      "backend",
+      "jwt",
+      "bcrypt",
+      "rbac",
+      "sqlalchemy",
+      "stack"
+    ]
+  },
+  {
+    "id": "skills-ai-ml-genai",
+    "category": "skills",
+    "title": "AI, Machine Learning & Generative AI",
+    "content": "Deep Butani specializes in Machine Learning, Deep Learning, Natural Language Processing (NLP), Retrieval-Augmented Generation (RAG), Generative AI, and Prompt Engineering. He has hands-on experience building supervised neural models such as MLPClassifier for student dropout-risk scoring, cosine-similarity embeddings for face recognition, duplicate hazard detection for computer vision workflows, and intent classification paired with TF-IDF RAG retrieval and pluggable LLMs. His prompt engineering skills focus on structured prompting for deterministic, grounded assistant outputs. He has also worked with enterprise LLM ecosystems including Amazon Bedrock (AWS) and Google Cloud Vertex AI.",
+    "keywords": [
+      "skills",
+      "ai",
+      "ml",
+      "machine learning",
+      "deep learning",
+      "nlp",
+      "rag",
+      "generative ai",
+      "genai",
+      "llm",
+      "prompt engineering",
+      "computer vision",
+      "bedrock",
+      "vertex ai"
+    ]
+  },
+  {
+    "id": "skills-data-databases",
+    "category": "skills",
+    "title": "Data Analytics & Databases",
+    "content": "For data analytics and exploratory modeling, Deep Butani works with Pandas, NumPy, Scikit-learn, Seaborn, and Excel. He uses Pandas for tabular data wrangling and feature engineering, NumPy for vectorized numerical computation and cosine-similarity matching, Scikit-learn for classical ML evaluation, MLPClassifier training, and TF-IDF vectorization, Seaborn for statistical visualization, and Excel for structured reporting and requirement checks. For persistence, Deep uses MySQL (including an 11-table SQLAlchemy relational schema in AttendX AI) and SQLite for lightweight embedded databases and rapid prototyping.",
+    "keywords": [
+      "data",
+      "analytics",
+      "pandas",
+      "numpy",
+      "scikit-learn",
+      "sklearn",
+      "seaborn",
+      "excel",
+      "database",
+      "mysql",
+      "sqlite",
+      "sql",
+      "data science"
+    ]
+  },
+  {
+    "id": "skills-cloud-tools-soft",
+    "category": "skills",
+    "title": "Cloud, Deployment, Tools & Soft Skills",
+    "content": "Deep Butani deploys and hosts applications using AWS, Render, Streamlit, Railway, Vercel, and Hugging Face. His daily developer toolchain includes Git, GitHub, Jupyter Notebook, VS Code, Google Colab, and Docker (Basic) for reproducible containerized packaging of Python and FastAPI services. Beyond technical skills, Deep highlights five core soft skills: Analytical Thinking and Problem Solving, Business and Requirement Analysis, Logical Reasoning, Effective Communication, and Team Collaboration and Coordination. These soft skills guide how he translates ambiguous business goals into dependable backend APIs and practical AI tools.",
+    "keywords": [
+      "cloud",
+      "deployment",
+      "aws",
+      "render",
+      "streamlit",
+      "railway",
+      "vercel",
+      "hugging face",
+      "tools",
+      "git",
+      "github",
+      "docker",
+      "jupyter",
+      "vs code",
+      "colab",
+      "soft skills",
+      "communication",
+      "teamwork"
+    ]
+  },
+  {
+    "id": "project-hazardlens-ai",
+    "category": "projects",
+    "title": "HazardLensAI — AI Road Hazard Intelligence",
+    "content": "HazardLensAI is one of Deep Butani's flagship full-stack AI projects (categories: Machine Learning, Computer Vision, Web), focused on road hazard intelligence for citizens and municipal authorities. Problem: Road hazards often go unverified, duplicated, or unprioritized, slowing municipal response. Approach: Deep paired computer vision hazard detection with Python, FastAPI REST endpoints, Machine Learning, and Computer Vision to produce confidence, risk, and severity assessments for each report, identify duplicate geolocation submissions, and support interactive geospatial mapping. Workflow & Results: Unified 5-stage operational workflow (Detect, Verify, Prioritize, Work Order, Repair Tracking), deployed live with public source code on GitHub. Links: Live demo at https://road-guard-alearts.space-z.ai and source code at https://github.com/DEEP639936/HazardLens-AI.",
+    "keywords": [
+      "project",
+      "hazardlens",
+      "hazardlensai",
+      "road hazard",
+      "computer vision",
+      "geospatial",
+      "fastapi",
+      "python",
+      "live demo",
+      "github",
+      "portfolio"
+    ]
+  },
+  {
+    "id": "project-attendx-ai",
+    "category": "projects",
+    "title": "AttendX AI — AI Attendance Management System",
+    "content": "AttendX AI is a flagship full-stack AI attendance management platform built by Deep Butani (categories: Machine Learning, Deep Learning, NLP, RAG, Web). Problem: Manual institutional attendance tracking is slow and gives no early warning for student dropout risk. Approach: Deep designed a modular Python FastAPI backend featuring 14 REST routers and an 11-table SQLAlchemy schema on MySQL, secured with JWT and bcrypt authentication, role-based access control (RBAC), and rate limiting. Attendance capture uses face recognition via cosine-similarity matching with on-device face-api.js. Deep trained an MLPClassifier neural network to score each student's attendance-dropout risk, and built an integrated AI assistant using NLP intent detection, TF-IDF RAG retrieval, and pluggable LLMs. Key Results: 14 modular FastAPI REST routers, 11-table MySQL schema, and live deployed platform with public source code on GitHub. Links: Live demo at https://attend--x.space-z.ai and source code at https://github.com/DEEP639936/AttendX-AI.",
+    "keywords": [
+      "project",
+      "attendx",
+      "attendance",
+      "face recognition",
+      "face-api",
+      "cosine similarity",
+      "mlpclassifier",
+      "dropout risk",
+      "rag",
+      "nlp",
+      "llm",
+      "fastapi",
+      "mysql",
+      "jwt",
+      "14 routers",
+      "11 tables",
+      "live demo",
+      "github"
+    ]
+  },
+  {
+    "id": "projects-portfolio-overview",
+    "category": "projects",
+    "title": "Overall Projects Portfolio (10+ Deployed)",
+    "content": "Across his portfolio and highlights, Deep Butani showcases 10+ deployed projects, 6+ models and AI pipelines (covering computer vision, MLP neural networks, NLP, RAG, and LLMs), and over 2 years of continuous AI and ML learning since May 2024. The two featured flagship case studies documented in detail on this portfolio website are HazardLensAI (AI Road Hazard Intelligence) and AttendX AI (AI Attendance Management System). Both flagship systems are live-deployed web applications with public GitHub repositories under github.com/DEEP639936.",
+    "keywords": [
+      "projects",
+      "how many projects",
+      "10+",
+      "deployed",
+      "flagship",
+      "all projects",
+      "github",
+      "work",
+      "case studies",
+      "models",
+      "pipelines"
+    ]
+  },
+  {
+    "id": "certifications-all",
+    "category": "certifications",
+    "title": "Certifications (06 Verified Credentials)",
+    "content": "Deep Butani lists 6 certifications spanning Generative AI, cloud LLM platforms, prompt engineering, and web architecture: (1) Claude with Amazon Bedrock (AWS) — issued by Amazon Web Services (Cloud LLM Architecture), (2) Claude with Google Cloud Vertex AI — issued by Google Cloud (Enterprise AI Platform), (3) Generative AI Certificate — AI & GenAI Program (Generative AI), (4) Prompt Engineering Certificate — LLM Specialization (Prompt Engineering), (5) AI Fluency Certificate — Foundational AI (AI Strategy & Fluency), and (6) Web Development & CMS Certificate — Full-Stack Web (Web Architecture). These certifications are displayed in the Education section (#certifications).",
+    "keywords": [
+      "certifications",
+      "certificates",
+      "credentials",
+      "aws",
+      "bedrock",
+      "vertex ai",
+      "google cloud",
+      "claude",
+      "generative ai",
+      "prompt engineering",
+      "ai fluency",
+      "web development",
+      "6 certifications"
+    ]
+  },
+  {
+    "id": "achievements-hackathons",
+    "category": "achievements",
+    "title": "Achievements & Hackathon Experience",
+    "content": "Deep Butani collaborated on AI-driven automation and analytics solutions at NEOFuture Hackathon 2026. In addition, he has built multiple machine learning applications under strict time constraints and independently deployed two flagship full-stack AI applications (HazardLensAI and AttendX AI) alongside 10+ total deployed projects.",
+    "keywords": [
+      "achievements",
+      "awards",
+      "hackathon",
+      "neofuture",
+      "2026",
+      "accomplishments",
+      "activities",
+      "highlights",
+      "competitions"
+    ]
+  },
+  {
+    "id": "interests-focus-areas",
+    "category": "interests",
+    "title": "Technical Focus & Interests",
+    "content": "Deep Butani's professional focus sits at the intersection of AI/ML engineering, Python backend architecture, and applied Generative AI. Based on his project portfolio and certifications, his core technical interests include Retrieval-Augmented Generation (RAG) assistants grounded in real data, Large Language Model orchestration on cloud platforms like AWS Bedrock and Google Cloud Vertex AI, NLP intent routing, FastAPI service design, relational data modeling, and computer vision for civic and institutional workflows.",
+    "keywords": [
+      "interests",
+      "focus",
+      "passion",
+      "research",
+      "hobbies",
+      "areas",
+      "domain",
+      "specialization",
+      "what does deep like"
+    ]
+  },
+  {
+    "id": "availability-opportunities",
+    "category": "availability",
+    "title": "Availability & Open Opportunities",
+    "content": "Deep Butani is currently marked as Open to Opportunities on his portfolio. He is open to AI/ML engineering roles, Python FastAPI backend collaborations, and generative AI product development work. Visitors, recruiters, and engineering teams can reach out directly via the portfolio contact form or email to discuss roles, internships, or technical collaborations.",
+    "keywords": [
+      "availability",
+      "open to opportunities",
+      "hire",
+      "hiring",
+      "job",
+      "role",
+      "internship",
+      "freelance",
+      "collaboration",
+      "available",
+      "work",
+      "remote",
+      "relocate",
+      "notice period",
+      "salary"
+    ]
+  },
+  {
+    "id": "contact-details",
+    "category": "contact",
+    "title": "Contact Details & Social Profiles",
+    "content": "Deep Butani can be reached via email at deepbutani18@gmail.com or by phone at +91 8369928795. He is based in Mumbai, India. His public developer profiles are LinkedIn at https://linkedin.com/in/deep-butani-015842307 and GitHub at https://github.com/DEEP639936. Visitors can also send a direct message using the Contact section form on this portfolio website, or download his resume PDF directly from the portfolio header and hero section.",
+    "keywords": [
+      "contact",
+      "email",
+      "phone",
+      "call",
+      "reach",
+      "linkedin",
+      "github",
+      "social",
+      "location",
+      "mumbai",
+      "resume",
+      "cv",
+      "message",
+      "hire"
+    ]
+  },
+  {
+    "id": "faq-hiring-and-collaboration",
+    "category": "FAQs",
+    "title": "Frequently Asked Questions About Working With Deep",
+    "content": "Q: Can I view Deep's resume? Yes, a downloadable PDF resume is available via the Download Resume button in the portfolio navigation bar, Hero section, or Command Palette (Ctrl/Cmd + K). Q: Where is Deep's code hosted? His public repositories, including HazardLensAI and AttendX AI, are available on GitHub at https://github.com/DEEP639936. Q: Which AI systems has Deep built from end to end? HazardLensAI (road hazard computer vision and workflow tracking) and AttendX AI (FastAPI + MySQL attendance platform with face recognition, MLP dropout scoring, and a TF-IDF RAG assistant). Q: How fast can I reach him? Use the Contact form or email deepbutani18@gmail.com directly.",
+    "keywords": [
+      "faq",
+      "resume",
+      "cv",
+      "download",
+      "github",
+      "code",
+      "source",
+      "portfolio",
+      "built",
+      "best project",
+      "strongest project",
+      "reach"
+    ]
+  }
+]

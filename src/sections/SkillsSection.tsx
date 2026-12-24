@@ -65,14 +65,14 @@ export const SkillsSection: React.FC = () => {
   return (
     <section
       id="skills"
-      className="relative py-24 sm:py-32 px-5 sm:px-8 border-t border-[#9CAF88]/30"
+      className="relative py-16 sm:py-24 lg:py-32 px-4 sm:px-8 border-t border-[#9CAF88]/30"
     >
-      <div className="max-w-7xl mx-auto flex flex-col gap-12">
+      <div className="max-w-7xl mx-auto flex flex-col gap-9 sm:gap-12">
         {/* Section Header + Category Filters */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
             <p className="luxury-eyebrow mb-3">
-              03. Skills
+              04. Skills
             </p>
             <h2
               className="font-display font-semibold tracking-[-0.02em] text-[#1A211C] text-balance leading-[1.02]"
@@ -89,7 +89,7 @@ export const SkillsSection: React.FC = () => {
           <div
             role="tablist"
             aria-label="Filter skills by category"
-            className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#EDF1E8] border border-[#9CAF88]/35"
+            className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#EDF1E8] border border-[#9CAF88]/35 max-w-full"
           >
             {FILTER_CATEGORIES.map((cat, tabIdx) => {
               const isSelected = selectedCategory === cat.id;

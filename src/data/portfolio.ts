@@ -6,6 +6,7 @@ export type SectionId =
   | 'projects'
   | 'certifications'
   | 'education'
+  | 'ask-deep'
   | 'contact';
 
 export interface SectionMeta {
@@ -117,6 +118,14 @@ export const SECTIONS_META: SectionMeta[] = [
     lookAt: [-0.5, 0, -2],
   },
   {
+    id: 'education',
+    label: 'Education',
+    regionName: 'Academic Anchor',
+    accentHex: '#7C9268',
+    cameraPos: [-1.4, -1.4, 13.0],
+    lookAt: [0, 0, -1],
+  },
+  {
     id: 'skills',
     label: 'Skills',
     regionName: 'Synaptic Graph',
@@ -133,20 +142,12 @@ export const SECTIONS_META: SectionMeta[] = [
     lookAt: [0.8, 0.2, -3.5],
   },
   {
-    id: 'certifications',
-    label: 'Credentials',
-    regionName: 'Cloud & Fluency',
-    accentHex: '#7C9268',
-    cameraPos: [2.6, 1.5, 11.8],
-    lookAt: [-0.4, 0.2, -2],
-  },
-  {
-    id: 'education',
-    label: 'Education',
-    regionName: 'Academic Anchor',
-    accentHex: '#9CAF88',
-    cameraPos: [-1.4, -1.4, 13.0],
-    lookAt: [0, 0, -1],
+    id: 'ask-deep',
+    label: 'Ask Deep',
+    regionName: 'Portfolio Assistant',
+    accentHex: '#6F855C',
+    cameraPos: [1.8, 0.3, 12.6],
+    lookAt: [0, 0, -0.5],
   },
   {
     id: 'contact',

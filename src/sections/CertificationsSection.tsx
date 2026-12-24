@@ -14,9 +14,9 @@ export const CertificationsSection: React.FC = () => {
   return (
     <section
       id="certifications"
-      className="relative py-24 sm:py-32 px-5 sm:px-8 border-t border-[#9CAF88]/30"
+      className="relative py-16 sm:py-24 lg:py-32 px-4 sm:px-8 border-t border-[#9CAF88]/30"
     >
-      <div className="max-w-7xl mx-auto flex flex-col gap-12">
+      <div className="max-w-7xl mx-auto flex flex-col gap-9 sm:gap-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
             <p className="luxury-eyebrow mb-3">

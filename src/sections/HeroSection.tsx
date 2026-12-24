@@ -39,11 +39,11 @@ export const HeroSection: React.FC = () => {
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center pt-24 pb-20 px-5 sm:px-8"
+      className="relative min-h-[100svh] flex items-center pt-20 pb-14 sm:pt-24 sm:pb-20 px-4 sm:px-8"
     >
-      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         {/* Left Primary Typographic Anchor */}
-        <div className="lg:col-span-7 flex flex-col gap-6">
+        <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 luxury-eyebrow">
             <span className="inline-flex items-center gap-2 whitespace-nowrap">
               <Icon name="map-pin" size={14} tone="sage" />
@@ -155,7 +155,7 @@ export const HeroSection: React.FC = () => {
         >
           <TiltCard
             accent="gold"
-            className="observatory-panel-gold specular-shine w-full max-w-[392px] p-3"
+            className="observatory-panel-gold specular-shine w-full max-w-[290px] sm:max-w-[360px] lg:max-w-[392px] p-2.5 sm:p-3"
           >
             <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-[#E5EBE0] border border-[#9CAF88]/40">
               {!photoError ? (
@@ -183,7 +183,7 @@ export const HeroSection: React.FC = () => {
         </motion.div>
 
         {/* Full-Width Editorial Summary Strip below Hero Split */}
-        <div className="lg:col-span-12 pt-6 mt-2 border-t border-[#9CAF88]/35 grid grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
+        <div className="lg:col-span-12 pt-5 sm:pt-6 mt-1 sm:mt-2 border-t border-[#9CAF88]/35 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 text-[13px] sm:text-sm">
           <div>
             <span className="block text-[11px] font-mono-label text-[#525D54] mb-1">
               Discipline
